@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#d8ecff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#071527" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script>
+    try {
+      var savedScheme = localStorage.getItem("ui-polish-color-scheme");
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (savedScheme === "light" || savedScheme === "dark") {
+        meta.content = savedScheme;
+        document.documentElement.dataset.theme = savedScheme;
+      } else {
+        meta.content = "light dark";
+      }
+    } catch (e) {
+      /* Storage unavailable; fall back cleanly to system preference */
+    }
+  </script>
+  <title>FlightTracker EK 001 — 6-Pass UI/UX Polish Interactive Showcase</title>
+  <style>
+    /* =========================================================================
+       CANONICAL DESIGN TOKENS (Aligned with assets/design-tokens.css)
+       ========================================================================= */
+    :root {
+      color-scheme: light dark;
+
+      /* Gradient interpolation fallback (per Modern Web Guidance) */
+      --in-oklab: ;
+
+      /* Pass 2: 8-Point Spatial Grid (4px micro half-step ONLY) */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-12: 48px;
+      --space-16: 64px;
+
+      /* Pass 2: Concentric Corner Radii (R_outer = R_inner + padding) */
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+      --radius-pill: 9999px;
+
+      /* Pass 3: Constrained 4-Level Type Scale (MAX 4 font sizes) */
+      --text-display: clamp(2.25rem, 4vw + 1rem, 2.5rem); /* 36px-40px */
+      --text-heading: 1.25rem;                             /* 20px */
+      --text-body: 1rem;                                   /* 16px */
+      --text-caption: 0.75rem;                             /* 12px */
+
+      /* Font Stacks (Zero external network dependencies) */
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+      /* PWA Safe-Area Insets */
+      --safe-area-top: env(safe-area-inset-top, 0px);
+      --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-area-left: env(safe-area-inset-left, 0px);
+      --safe-area-right: env(safe-area-inset-right, 0px);
+
+      /* Light Mode Semantic Surfaces & Text (WCAG AA >= 4.5:1) */
+      --surface-canvas: #edf4fb;
+      --surface-elevated: #ffffff;
+      --surface-tonal: rgba(15, 38, 68, 0.05);
+      --surface-tonal-strong: rgba(15, 38, 68, 0.09);
+      --surface-border: rgba(15, 38, 68, 0.12);
+
+      --text-primary: #0b172a;
+      --text-secondary: #304763;
+      --text-muted: #4b617c;
+      --text-on-sky: #08203c;
+
+      --accent-primary: #005fcc;
+      --accent-soft: rgba(0, 95, 204, 0.12);
+      --status-positive: #0a7449;
+      --status-positive-bg: rgba(10, 116, 73, 0.12);
+      --status-warning: #9a5b00;
+      --status-critical: #b42318;
+
+      /* Pass 5: Layered Glass (Light Calibrated) */
+      --glass-bg: rgba(255, 255, 255, 0.76);
+      --glass-bg-elevated: rgba(255, 255, 255, 0.86);
+      --glass-border: rgba(255, 255, 255, 0.68);
+      --glass-specular: rgba(255, 255, 255, 0.92);
+      --glass-blur: 16px;
+      --glass-saturate: 140%;
+      --glass-shadow:
+        0 20px 44px -16px rgba(14, 50, 92, 0.16),
+        0 4px 14px -4px rgba(14, 50, 92, 0.08);
+      --glass-pill-shadow:
+        0 8px 20px -8px rgba(14, 50, 92, 0.18),
+        0 2px 6px -2px rgba(14, 50, 92, 0.08);
+
+      /* Pass 6: Ambient Light & Scrims (Light Calibrated, 6-15% palette wash) */
+      --ambient-primary: rgba(56, 152, 236, 0.14);
+      --ambient-secondary: rgba(242, 168, 76, 0.10);
+      --ambient-scrim-top: linear-gradient(
+        180deg var(--in-oklab),
+        rgba(214, 236, 255, 0.58) 0%,
+        rgba(214, 236, 255, 0.24) 45%,
+        rgba(214, 236, 255, 0) 100%
+      );
+      --ambient-scrim-bottom: linear-gradient(
+        180deg var(--in-oklab),
+        rgba(237, 244, 251, 0) 0%,
+        rgba(237, 244, 251, 0.35) 38%,
+        rgba(237, 244, 251, 0.82) 74%,
+        #edf4fb 100%
+      );
+
+      /* Sky Hero Palette (Light) */
+      --sky-top: #73b6f2;
+      --sky-mid: #b4dafc;
+      --sky-horizon: #e6f2fc;
+      --earth-top: #4d8fd6;
+      --earth-deep: #1e4d82;
+      --earth-rim: rgba(255, 255, 255, 0.85);
+      --arc-track: rgba(11, 23, 42, 0.24);
+      --arc-active: #005fcc;
+      --plane-fill: #0b172a;
+      --cloud-fill: rgba(255, 255, 255, 0.62);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --dur-med: 320ms;
+    }
+
+    @supports (background: linear-gradient(in oklab, white, black)) {
+      :root {
+        --in-oklab: in oklab;
+      }
+    }
+
+    /* Dark Mode via System Preference (when not pinned to light) */
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --surface-canvas: #071222;
+        --surface-elevated: #0e1c31;
+        --surface-tonal: rgba(186, 218, 255, 0.07);
+        --surface-tonal-strong: rgba(186, 218, 255, 0.13);
+        --surface-border: rgba(186, 218, 255, 0.14);
+
+        --text-primary: #f1f6fd;
+        --text-secondary: #bdd0e6;
+        --text-muted: #8ea7c4;
+        --text-on-sky: #f1f6fd;
+
+        --accent-primary: #63b3ff;
+        --accent-soft: rgba(99, 179, 255, 0.16);
+        --status-positive: #34d399;
+        --status-positive-bg: rgba(52, 211, 153, 0.16);
+        --status-warning: #fbbf24;
+        --status-critical: #f87171;
+
+        --glass-bg: rgba(13, 25, 44, 0.66);
+        --glass-bg-elevated: rgba(18, 33, 58, 0.78);
+        --glass-border: rgba(255, 255, 255, 0.15);
+        --glass-specular: rgba(255, 255, 255, 0.24);
+        --glass-shadow:
+          0 24px 52px -16px rgba(2, 10, 24, 0.44),
+          0 6px 16px -4px rgba(2, 10, 24, 0.28);
+        --glass-pill-shadow:
+          0 10px 24px -8px rgba(2, 10, 24, 0.42),
+          0 2px 6px -2px rgba(2, 10, 24, 0.24);
+
+        --ambient-primary: rgba(56, 152, 236, 0.15);
+        --ambient-secondary: rgba(242, 168, 76, 0.08);
+        --ambient-scrim-top: linear-gradient(
+          180deg var(--in-oklab),
+          rgba(6, 17, 34, 0.58) 0%,
+          rgba(6, 17, 34, 0.24) 48%,
+          rgba(6, 17, 34, 0) 100%
+        );
+        --ambient-scrim-bottom: linear-gradient(
+          180deg var(--in-oklab),
+          rgba(7, 18, 34, 0) 0%,
+          rgba(7, 18, 34, 0.42) 38%,
+          rgba(7, 18, 34, 0.86) 74%,
+          #071222 100%
+        );
+
+        --sky-top: #041022;
+        --sky-mid: #0c2647;
+        --sky-horizon: #18436e;
+        --earth-top: #103258;
+        --earth-deep: #061426;
+        --earth-rim: rgba(125, 200, 255, 0.55);
+        --arc-track: rgba(241, 246, 253, 0.26);
+        --arc-active: #63b3ff;
+        --plane-fill: #f1f6fd;
+        --cloud-fill: rgba(164, 210, 255, 0.18);
+      }
+    }
+
+    /* Explicit Dark Theme Override */
+    :root[data-theme="dark"],
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+      --surface-canvas: #071222;
+      --surface-elevated: #0e1c31;
+      --surface-tonal: rgba(186, 218, 255, 0.07);
+      --surface-tonal-strong: rgba(186, 218, 255, 0.13);
+      --surface-border: rgba(186, 218, 255, 0.14);
+
+      --text-primary: #f1f6fd;
+      --text-secondary: #bdd0e6;
+      --text-muted: #8ea7c4;
+      --text-on-sky: #f1f6fd;
+
+      --accent-primary: #63b3ff;
+      --accent-soft: rgba(99, 179, 255, 0.16);
+      --status-positive: #34d399;
+      --status-positive-bg: rgba(52, 211, 153, 0.16);
+      --status-warning: #fbbf24;
+      --status-critical: #f87171;
+
+      --glass-bg: rgba(13, 25, 44, 0.66);
+      --glass-bg-elevated: rgba(18, 33, 58, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.15);
+      --glass-specular: rgba(255, 255, 255, 0.24);
+      --glass-shadow:
+        0 24px 52px -16px rgba(2, 10, 24, 0.44),
+        0 6px 16px -4px rgba(2, 10, 24, 0.28);
+      --glass-pill-shadow:
+        0 10px 24px -8px rgba(2, 10, 24, 0.42),
+        0 2px 6px -2px rgba(2, 10, 24, 0.24);
+
+      --ambient-primary: rgba(56, 152, 236, 0.15);
+      --ambient-secondary: rgba(242, 168, 76, 0.08);
+      --ambient-scrim-top: linear-gradient(
+        180deg var(--in-oklab),
+        rgba(6, 17, 34, 0.58) 0%,
+        rgba(6, 17, 34, 0.24) 48%,
+        rgba(6, 17, 34, 0) 100%
+      );
+      --ambient-scrim-bottom: linear-gradient(
+        180deg var(--in-oklab),
+        rgba(7, 18, 34, 0) 0%,
+        rgba(7, 18, 34, 0.42) 38%,
+        rgba(7, 18, 34, 0.86) 74%,
+        #071222 100%
+      );
+
+      --sky-top: #041022;
+      --sky-mid: #0c2647;
+      --sky-horizon: #18436e;
+      --earth-top: #103258;
+      --earth-deep: #061426;
+      --earth-rim: rgba(125, 200, 255, 0.55);
+      --arc-track: rgba(241, 246, 253, 0.26);
+      --arc-active: #63b3ff;
+      --plane-fill: #f1f6fd;
+      --cloud-fill: rgba(164, 210, 255, 0.18);
+    }
+
+    :root[data-theme="light"],
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+
+    /* =========================================================================
+       BASE RESET & ACCESSIBILITY UTILITIES
+       ========================================================================= */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      line-height: 1.5;
+      color: var(--text-primary);
+      background-color: var(--surface-canvas);
+      background-image:
+        radial-gradient(ellipse 80% 55% at 15% 0%, var(--ambient-primary), transparent 65%),
+        radial-gradient(ellipse 65% 45% at 90% 95%, var(--ambient-secondary), transparent 60%);
+      padding:
+        max(var(--space-4), var(--safe-area-top))
+        max(var(--space-4), var(--safe-area-right))
+        max(var(--space-6), var(--safe-area-bottom))
+        max(var(--space-4), var(--safe-area-left));
+      overscroll-behavior-y: none;
+    }
+
+    :where(button, a, [tabindex]):focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute;
+      clip-path: inset(50%);
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       4-LEVEL TYPOGRAPHY UTILITIES (Strict Max 4 Font Sizes)
+       ========================================================================= */
+    .type-display {
+      font-size: var(--text-display);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      margin: 0;
+    }
+
+    .type-heading {
+      font-size: var(--text-heading);
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    .type-body {
+      font-size: var(--text-body);
+      font-weight: 400;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .type-caption {
+      font-size: var(--text-caption);
+      font-weight: 500;
+      line-height: 1.3;
+      letter-spacing: 0.01em;
+      margin: 0;
+    }
+
+    .type-caption-upper {
+      font-size: var(--text-caption);
+      font-weight: 500;
+      line-height: 1.3;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================================
+       SHOWCASE WORKSPACE LAYOUT (8pt Grid Strict)
+       ========================================================================= */
+    .workspace {
+      max-width: 1088px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    @media (min-width: 920px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1.05fr) minmax(360px, 416px);
+        gap: var(--space-8);
+        padding-top: var(--space-4);
+      }
+    }
+
+    /* Control Column */
+    .inspector {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    .inspector-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .inspector-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      max-width: 52ch;
+    }
+
+    .eyebrow {
+      color: var(--accent-primary);
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+    }
+
+    /* Theme Segmented Switch */
+    .theme-group {
+      display: inline-flex;
+      padding: var(--space-1);
+      gap: var(--space-1);
+      border-radius: var(--radius-pill);
+      background: var(--surface-elevated);
+      border: 1px solid var(--surface-border);
+      box-shadow: var(--glass-pill-shadow);
+    }
+
+    .theme-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: var(--text-caption);
+      font-weight: 500;
+      line-height: 1.3;
+      min-inline-size: 48px;
+      min-block-size: 44px;
+      padding: var(--space-1) var(--space-4);
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-1);
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .theme-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .theme-btn[aria-pressed="true"] {
+      background: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    :root[data-theme="dark"] .theme-btn[aria-pressed="true"] {
+      color: #061426;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-btn[aria-pressed="true"] {
+        color: #061426;
+      }
+    }
+
+    /* Inspector Cards (Concentric Radius: outer 24px - 16px pad = 8px inner) */
+    .panel {
+      background: var(--surface-elevated);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .stepper-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .stepper-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .action-btn {
+      appearance: none;
+      font-family: var(--font-sans);
+      font-size: var(--text-caption);
+      font-weight: 500;
+      min-inline-size: 44px;
+      min-block-size: 44px;
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--surface-border);
+      background: var(--surface-tonal);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-1);
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .action-btn:hover:not(:disabled) {
+      background: var(--surface-tonal-strong);
+      border-color: var(--accent-primary);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .action-btn-primary {
+      background: var(--accent-soft);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    /* Pass Stepper List */
+    .pass-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+      gap: var(--space-2);
+    }
+
+    .step-btn {
+      appearance: none;
+      text-align: left;
+      font-family: var(--font-sans);
+      min-block-size: 48px;
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--surface-border);
+      background: var(--surface-tonal);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .step-btn:hover {
+      background: var(--surface-tonal-strong);
+      color: var(--text-primary);
+    }
+
+    .step-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-primary);
+      color: var(--text-primary);
+    }
+
+    .step-btn[data-completed="true"]:not([aria-pressed="true"]) {
+      border-color: var(--status-positive-bg);
+    }
+
+    .step-index {
+      color: var(--text-muted);
+    }
+
+    .step-btn[aria-pressed="true"] .step-index {
+      color: var(--accent-primary);
+    }
+
+    .step-label {
+      font-size: var(--text-caption);
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    /* Live Delta Code Preview */
+    .delta-card {
+      background: var(--surface-tonal);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .delta-summary {
+      color: var(--text-secondary);
+    }
+
+    .delta-code {
+      margin: 0;
+      padding: var(--space-4);
+      border-radius: var(--radius-sm);
+      background: var(--surface-canvas);
+      border: 1px solid var(--surface-border);
+      font-family: var(--font-mono);
+      font-size: var(--text-caption);
+      line-height: 1.45;
+      color: var(--text-primary);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .pass-checklist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-2);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2);
+      border-radius: var(--radius-sm);
+      background: var(--surface-tonal);
+      color: var(--text-muted);
+    }
+
+    .check-item[data-active="true"] {
+      color: var(--text-primary);
+      background: var(--status-positive-bg);
+    }
+
+    .check-dot {
+      inline-size: var(--space-2);
+      block-size: var(--space-2);
+      border-radius: var(--radius-pill);
+      background: var(--surface-border);
+      flex: none;
+    }
+
+    .check-item[data-active="true"] .check-dot {
+      background: var(--status-positive);
+    }
+
+    /* =========================================================================
+       MOBILE / PWA DEVICE STAGE
+       ========================================================================= */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-4);
+    }
+
+    .device-shell {
+      width: 100%;
+      max-width: 400px;
+      border-radius: var(--radius-xl);
+      padding: var(--space-2);
+      background: var(--surface-elevated);
+      border: 1px solid var(--surface-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    /* FlightTracker App Screen (Inner radius: 32px - 8px = 24px concentric) */
+    .flight-app {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: 720px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-canvas);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      transition: background-color var(--dur-med) var(--ease-out);
+    }
+
+    /* Pass 6: Ambient Light Layer (6-15% palette-derived glow) */
+    .ambient-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      background-image:
+        radial-gradient(ellipse 95% 48% at 50% 8%, var(--ambient-primary), transparent 68%),
+        radial-gradient(ellipse 85% 42% at 85% 78%, var(--ambient-secondary), transparent 64%);
+      transition: opacity var(--dur-med) var(--ease-out);
+    }
+
+    .flight-app.has-pass-6 .ambient-layer {
+      opacity: 1;
+    }
+
+    /* Simulated PWA Safe-Area Status Bar */
+    .pwa-status-bar {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-4) var(--space-6) var(--space-2);
+      color: var(--text-primary);
+      transition: color var(--dur-med) var(--ease-out);
+    }
+
+    .flight-app.has-pass-4 .pwa-status-bar {
+      color: var(--text-on-sky);
+    }
+
+    .status-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    /* Floating Top Navigation Row */
+    .app-topbar {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-4);
+    }
+
+    .nav-icon-btn {
+      appearance: none;
+      min-inline-size: var(--space-12);
+      min-block-size: var(--space-12);
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--surface-border);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition:
+        background-color var(--dur-med) var(--ease-out),
+        border-color var(--dur-med) var(--ease-out),
+        box-shadow var(--dur-med) var(--ease-out);
+    }
+
+    .nav-flight-title {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-1);
+    }
+
+    .flight-app.has-pass-4 .nav-flight-title {
+      color: var(--text-on-sky);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding: var(--space-1) var(--space-4);
+      border-radius: var(--radius-pill);
+      background: var(--status-positive-bg);
+      color: var(--status-positive);
+      border: 1px solid transparent;
+      transition:
+        background-color var(--dur-med) var(--ease-out),
+        border-color var(--dur-med) var(--ease-out),
+        box-shadow var(--dur-med) var(--ease-out);
+    }
+
+    .status-dot {
+      inline-size: var(--space-2);
+      block-size: var(--space-2);
+      border-radius: var(--radius-pill);
+      background: var(--status-positive);
+    }
+
+    /* Hero Stage (Boxed in Passes 0-3 -> Full-Bleed Edge-to-Edge in Passes 4-6) */
+    .hero-visual {
+      position: relative;
+      z-index: 1;
+      margin: var(--space-2) var(--space-4);
+      height: 224px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--surface-border);
+      overflow: hidden;
+      background: linear-gradient(180deg var(--in-oklab), var(--sky-top), var(--sky-mid) 62%, var(--sky-horizon));
+      transition:
+        margin var(--dur-med) var(--ease-out),
+        height var(--dur-med) var(--ease-out),
+        border-radius var(--dur-med) var(--ease-out);
+    }
+
+    .hero-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Scrims melt full-bleed hero into status bar & lower sheet (Pass 4+) */
+    .hero-scrim-top,
+    .hero-scrim-bottom {
+      position: absolute;
+      inset-inline: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity var(--dur-med) var(--ease-out);
+    }
+
+    .hero-scrim-top {
+      top: 0;
+      height: 112px;
+      background: var(--ambient-scrim-top);
+    }
+
+    .hero-scrim-bottom {
+      bottom: 0;
+      height: 128px;
+      background: var(--ambient-scrim-bottom);
+    }
+
+    .flight-app.has-pass-4 .hero-visual {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline: 0;
+      margin: 0;
+      height: 368px;
+      border-radius: 0;
+      border: 0;
+    }
+
+    .flight-app.has-pass-4 .hero-scrim-top,
+    .flight-app.has-pass-4 .hero-scrim-bottom {
+      opacity: 1;
+    }
+
+    /* Main Content Flow Inside Flight App */
+    .flight-content {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: var(--space-4);
+      gap: var(--space-4);
+      transition: padding var(--dur-med) var(--ease-out);
+    }
+
+    .flight-app.has-pass-4 .flight-content {
+      padding-top: 176px;
+    }
+
+    /* Detail Sheet Container (Outer 32px radius - 16px pad = 16px inner tiles) */
+    .flight-sheet {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+      padding: var(--space-6) var(--space-4);
+      border-radius: var(--radius-xl);
+      background: var(--surface-elevated);
+      border: 1px solid var(--surface-border);
+      transition:
+        background-color var(--dur-med) var(--ease-out),
+        border-color var(--dur-med) var(--ease-out),
+        box-shadow var(--dur-med) var(--ease-out),
+        padding var(--dur-med) var(--ease-out);
+    }
+
+    /* Pass 5: Layered Glass (Single reusable class -> respects GPU blur budget) */
+    .flight-app.has-pass-5 .glass-layer {
+      background: var(--glass-bg);
+      border-color: var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    }
+
+    .flight-app.has-pass-5 .nav-icon-btn.glass-layer,
+    .flight-app.has-pass-5 .status-pill.glass-layer {
+      background: var(--glass-bg-elevated);
+      box-shadow: var(--glass-pill-shadow);
+    }
+
+    /* Pass 6: Top-Edge Specular Inset Highlight on Floating Glass */
+    .flight-app.has-pass-6 .glass-layer {
+      box-shadow:
+        inset 0 1px 0 var(--glass-specular),
+        var(--glass-shadow);
+    }
+
+    .flight-app.has-pass-6 .nav-icon-btn.glass-layer,
+    .flight-app.has-pass-6 .status-pill.glass-layer {
+      box-shadow:
+        inset 0 1px 0 var(--glass-specular),
+        var(--glass-pill-shadow);
+    }
+
+    /* Primary Anchor Block (Pass 1 puts this FIRST) */
+    .eta-anchor {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .eta-primary {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .eta-label {
+      color: var(--text-muted);
+    }
+
+    .eta-value {
+      display: inline-flex;
+      align-items: baseline;
+      gap: var(--space-1);
+      color: var(--text-primary);
+    }
+
+    .eta-unit {
+      font-size: var(--text-heading);
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-inline-end: var(--space-1);
+    }
+
+    .eta-arrival {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .eta-arrival-time {
+      color: var(--text-primary);
+    }
+
+    .eta-arrival-sub {
+      color: var(--text-muted);
+    }
+
+    /* Route Bar (DXB -> LHR) */
+    .route-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .route-endpoints {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .airport {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .airport-dest {
+      text-align: right;
+    }
+
+    .airport-city {
+      color: var(--text-secondary);
+    }
+
+    .route-progress-track {
+      position: relative;
+      height: var(--space-1);
+      border-radius: var(--radius-pill);
+      background: var(--surface-tonal-strong);
+      overflow: hidden;
+    }
+
+    .route-progress-fill {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: 68%;
+      border-radius: var(--radius-pill);
+      background: var(--accent-primary);
+    }
+
+    /* Telemetry Grid (3-column, tonal inner cards -> NO glass-on-glass) */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-2);
+    }
+
+    .metric-tile {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      padding: var(--space-4) var(--space-2);
+      border-radius: var(--radius-md);
+      background: var(--surface-tonal);
+      text-align: left;
+    }
+
+    .metric-label {
+      color: var(--text-muted);
+    }
+
+    .metric-value-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: var(--space-1);
+      color: var(--text-primary);
+    }
+
+    .metric-unit {
+      color: var(--text-secondary);
+    }
+
+    /* Boarding Details Row (Seat 24A / Belt 7) */
+    .boarding-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-2);
+    }
+
+    .boarding-tile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--surface-tonal);
+    }
+
+    /* Home Indicator Safe-Area Footer */
+    .pwa-home-bar {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      justify-content: center;
+      padding: var(--space-2) 0 var(--space-2);
+    }
+
+    .home-indicator {
+      inline-size: 128px;
+      block-size: var(--space-1);
+      border-radius: var(--radius-pill);
+      background: var(--surface-border);
+    }
+
+    /* =========================================================================
+       PASS 5 ACCESSIBILITY & COMPATIBILITY FALLBACKS
+       ========================================================================= */
+    @supports not (
+      (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+    ) {
+      .flight-app.has-pass-5 .glass-layer {
+        background: var(--surface-elevated);
+      }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .flight-app.has-pass-5 .glass-layer,
+      .flight-app.has-pass-5 .nav-icon-btn.glass-layer,
+      .flight-app.has-pass-5 .status-pill.glass-layer {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: var(--surface-elevated);
+        border-color: var(--surface-border);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    /* =========================================================================
+       INTENTIONAL PRE-POLISH STATES (PASS 0 BASELINE -> PASS 2 UNCONSTRAINED)
+       Scoped strictly to demonstrate the Before -> After transformation.
+       ========================================================================= */
+    /* polish-ignore-start */
+    .flight-app[data-pass="0"] {
+      background: var(--surface-elevated);
+    }
+
+    .flight-app[data-pass="0"] .app-topbar {
+      padding: 9px 11px; /* polish-ignore */
+      border-bottom: 1px solid var(--surface-border);
+    }
+
+    .flight-app[data-pass="0"] .nav-icon-btn {
+      min-inline-size: 34px; /* polish-ignore */
+      min-block-size: 34px; /* polish-ignore */
+      border-radius: 5px; /* polish-ignore */
+    }
+
+    .flight-app[data-pass="0"] .hero-visual {
+      margin: 11px 13px 7px; /* polish-ignore */
+      height: 158px; /* polish-ignore */
+      border-radius: 6px; /* polish-ignore */
+      border: 2px solid var(--surface-border);
+    }
+
+    .flight-app[data-pass="0"] .flight-content {
+      padding: 7px 13px 13px; /* polish-ignore */
+      gap: 9px; /* polish-ignore */
+      justify-content: flex-start;
+    }
+
+    .flight-app[data-pass="0"] .flight-sheet {
+      padding: 11px; /* polish-ignore */
+      gap: 10px; /* polish-ignore */
+      border-radius: 7px; /* polish-ignore */
+      border: 1px solid var(--surface-border);
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.14); /* polish-ignore */
+    }
+
+    /* Pass 0 buries ETA below route & telemetry with competing equal weights */
+    .flight-app[data-pass="0"] .route-block {
+      order: 1;
+      padding: 9px; /* polish-ignore */
+      border: 1px solid var(--surface-border);
+      border-radius: 5px; /* polish-ignore */
+    }
+
+    .flight-app[data-pass="0"] .telemetry-grid {
+      order: 2;
+      gap: 6px; /* polish-ignore */
+    }
+
+    .flight-app[data-pass="0"] .boarding-row {
+      order: 3;
+      gap: 6px; /* polish-ignore */
+    }
+
+    .flight-app[data-pass="0"] .eta-anchor {
+      order: 4;
+      padding: 10px; /* polish-ignore */
+      border: 1px solid var(--surface-border);
+      border-radius: 5px; /* polish-ignore */
+    }
+
+    .flight-app[data-pass="0"] .metric-tile,
+    .flight-app[data-pass="0"] .boarding-tile {
+      padding: 9px 7px; /* polish-ignore */
+      border: 1px solid var(--surface-border);
+      border-radius: 4px; /* polish-ignore */
+      background: var(--surface-elevated);
+    }
+
+    /* Pass 0 intentionally exhibits font-size sprawl (7 inconsistent sizes) */
+    .flight-app[data-pass="0"] .eta-value {
+      font-size: 19px; /* polish-ignore */
+      font-weight: 500;
+      font-variant-numeric: normal;
+    }
+
+    .flight-app[data-pass="0"] .eta-unit {
+      font-size: 17px; /* polish-ignore */
+      color: var(--text-primary);
+    }
+
+    .flight-app[data-pass="0"] .airport .type-heading {
+      font-size: 23px; /* polish-ignore */
+    }
+
+    .flight-app[data-pass="0"] .airport-city {
+      font-size: 13px; /* polish-ignore */
+    }
+
+    .flight-app[data-pass="0"] .metric-label {
+      font-size: 10px; /* polish-ignore */
+      color: var(--text-primary);
+    }
+
+    .flight-app[data-pass="0"] .metric-value-row .type-heading {
+      font-size: 15px; /* polish-ignore */
+      font-variant-numeric: normal;
+    }
+
+    .flight-app[data-pass="0"] .boarding-tile .type-heading {
+      font-size: 18px; /* polish-ignore */
+    }
+
+    .flight-app[data-pass="0"] .status-pill {
+      border-radius: 5px; /* polish-ignore */
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      font-size: 11px; /* polish-ignore */
+    }
+
+    /* Pass 1: Hierarchy fixed, but spacing still cramped & sizes unrefined */
+    .flight-app[data-pass="1"] .hero-visual {
+      margin: 10px 13px; /* polish-ignore */
+      height: 176px; /* polish-ignore */
+      border-radius: 10px; /* polish-ignore */
+    }
+
+    .flight-app[data-pass="1"] .flight-content {
+      padding: 6px 13px 13px; /* polish-ignore */
+    }
+
+    .flight-app[data-pass="1"] .flight-sheet {
+      padding: 13px; /* polish-ignore */
+      gap: 11px; /* polish-ignore */
+      border-radius: 11px; /* polish-ignore */
+    }
+
+    .flight-app[data-pass="1"] .metric-tile,
+    .flight-app[data-pass="1"] .boarding-tile {
+      padding: 10px 9px; /* polish-ignore */
+      border-radius: 7px; /* polish-ignore */
+    }
+
+    .flight-app[data-pass="1"] .eta-value {
+      font-size: 30px; /* polish-ignore */
+      font-variant-numeric: normal;
+    }
+
+    .flight-app[data-pass="1"] .metric-value-row .type-heading {
+      font-size: 17px; /* polish-ignore */
+      font-variant-numeric: normal;
+    }
+
+    .flight-app[data-pass="1"] .airport-city {
+      font-size: 14px; /* polish-ignore */
+    }
+
+    /* Pass 2: 8pt Grid & Concentric Radii fixed, typography still unrefined until Pass 3 */
+    .flight-app[data-pass="2"] .eta-value {
+      font-size: 31px; /* polish-ignore */
+      font-variant-numeric: normal;
+    }
+
+    .flight-app[data-pass="2"] .eta-unit {
+      font-size: 27px; /* polish-ignore */
+    }
+
+    .flight-app[data-pass="2"] .metric-value-row .type-heading {
+      font-size: 17px; /* polish-ignore */
+      font-variant-numeric: normal;
+    }
+
+    .flight-app[data-pass="2"] .airport-city {
+      font-size: 14px; /* polish-ignore */
+    }
+    /* polish-ignore-end */
+  </style>
+</head>
+<body>
+  <div class="workspace">
+    <!-- Left Column: Interactive Pass Stepper & Live Spec Inspector -->
+    <header class="inspector">
+      <div class="inspector-header">
+        <div class="inspector-title-group">
+          <p class="type-caption-upper eyebrow">ui-ux-polish · Interactive Showcase</p>
+          <h1 class="type-heading">6-Pass Visual Elevation</h1>
+          <p class="type-body subtitle">
+            Step through each design pass on the live FlightTracker PWA screen to inspect how
+            structure (Passes 1–3) and depth (Passes 4–6) transform a flat layout without hurting contrast.
+          </p>
+        </div>
+
+        <div class="theme-group" role="group" aria-label="Color theme">
+          <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="true">System</button>
+          <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+
+      <section class="panel" aria-labelledby="stepper-heading">
+        <div class="stepper-header">
+          <div>
+            <p class="type-caption-upper eyebrow tabular-nums" id="pass-counter">Pass 6 / 6</p>
+            <h2 class="type-heading" id="stepper-heading">Ambient Light</h2>
+          </div>
+
+          <div class="stepper-nav-actions">
+            <button type="button" class="action-btn" id="prev-pass" aria-label="Previous pass">Prev</button>
+            <button type="button" class="action-btn" id="next-pass" aria-label="Next pass">Next</button>
+            <button type="button" class="action-btn action-btn-primary" id="compare-toggle">Compare 0/6</button>
+          </div>
+        </div>
+
+        <nav aria-label="Polish passes">
+          <div class="pass-steps" id="pass-steps">
+            <button type="button" class="step-btn" data-step="0" aria-pressed="false">
+              <span class="type-caption step-index tabular-nums">0 / 6</span>
+              <span class="step-label">Baseline</span>
+            </button>
+            <button type="button" class="step-btn" data-step="1" aria-pressed="false">
+              <span class="type-caption step-index tabular-nums">1 / 6</span>
+              <span class="step-label">Hierarchy</span>
+            </button>
+            <button type="button" class="step-btn" data-step="2" aria-pressed="false">
+              <span class="type-caption step-index tabular-nums">2 / 6</span>
+              <span class="step-label">8pt Grid</span>
+            </button>
+            <button type="button" class="step-btn" data-step="3" aria-pressed="false">
+              <span class="type-caption step-index tabular-nums">3 / 6</span>
+              <span class="step-label">4-Size Type</span>
+            </button>
+            <button type="button" class="step-btn" data-step="4" aria-pressed="false">
+              <span class="type-caption step-index tabular-nums">4 / 6</span>
+              <span class="step-label">Full-Bleed Hero</span>
+            </button>
+            <button type="button" class="step-btn" data-step="5" aria-pressed="false">
+              <span class="type-caption step-index tabular-nums">5 / 6</span>
+              <span class="step-label">Layered Glass</span>
+            </button>
+            <button type="button" class="step-btn" data-step="6" aria-pressed="true">
+              <span class="type-caption step-index tabular-nums">6 / 6</span>
+              <span class="step-label">Ambient Light</span>
+            </button>
+          </div>
+        </nav>
+
+        <div class="delta-card" aria-live="polite">
+          <p class="type-caption-upper eyebrow">Active Pass Delta</p>
+          <p class="type-body delta-summary" id="delta-summary">
+            Palette-derived radial sky &amp; horizon ambient light (8–15%) wraps the canvas, while top-edge specular highlights lift floating glass naturally.
+          </p>
+          <pre class="delta-code" id="delta-code">/* Pass 6: Ambient Light &amp; Specular Rim */
+background-image:
+  radial-gradient(ellipse at 50% 8%, var(--ambient-primary), transparent 68%),
+  radial-gradient(ellipse at 85% 78%, var(--ambient-secondary), transparent 64%);
+box-shadow: inset 0 1px 0 var(--glass-specular), var(--glass-shadow);</pre>
+        </div>
+
+        <ul class="pass-checklist" id="pass-checklist" role="list">
+          <li class="check-item" data-check="1" data-active="true">
+            <span class="check-dot" aria-hidden="true"></span>
+            <span class="type-caption">1. Primary ETA anchor</span>
+          </li>
+          <li class="check-item" data-check="2" data-active="true">
+            <span class="check-dot" aria-hidden="true"></span>
+            <span class="type-caption">2. 8pt grid &amp; concentric radii</span>
+          </li>
+          <li class="check-item" data-check="3" data-active="true">
+            <span class="check-dot" aria-hidden="true"></span>
+            <span class="type-caption">3. 4-size type + tabular-nums</span>
+          </li>
+          <li class="check-item" data-check="4" data-active="true">
+            <span class="check-dot" aria-hidden="true"></span>
+            <span class="type-caption">4. Edge-to-edge hero + scrims</span>
+          </li>
+          <li class="check-item" data-check="5" data-active="true">
+            <span class="check-dot" aria-hidden="true"></span>
+            <span class="type-caption">5. Calibrated layered glass</span>
+          </li>
+          <li class="check-item" data-check="6" data-active="true">
+            <span class="check-dot" aria-hidden="true"></span>
+            <span class="type-caption">6. Ambient light + specular rim</span>
+          </li>
+        </ul>
+      </section>
+    </header>
+
+    <!-- Right Column: Live Mobile-PWA FlightTracker Preview -->
+    <main class="stage-column" aria-label="FlightTracker live preview">
+      <div class="device-shell">
+        <article
+          id="flight-app"
+          class="flight-app has-pass-1 has-pass-2 has-pass-3 has-pass-4 has-pass-5 has-pass-6"
+          data-pass="6"
+          aria-label="Flight EK 001 from Dubai to London"
+        >
+          <!-- Pass 6: Ambient Radial Light Layer -->
+          <div class="ambient-layer" aria-hidden="true"></div>
+
+          <!-- Simulated Mobile PWA Top Safe-Area Bar -->
+          <div class="pwa-status-bar" aria-hidden="true">
+            <span class="type-caption tabular-nums">9:41</span>
+            <div class="status-icons">
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor" aria-hidden="true">
+                <rect x="0" y="7" width="3" height="5" rx="1"></rect>
+                <rect x="4" y="5" width="3" height="7" rx="1"></rect>
+                <rect x="8" y="3" width="3" height="9" rx="1"></rect>
+                <rect x="12" y="0" width="3" height="12" rx="1"></rect>
+              </svg>
+              <svg width="20" height="12" viewBox="0 0 20 12" fill="none" aria-hidden="true">
+                <rect x="0.75" y="1.25" width="15.5" height="9.5" rx="2.5" stroke="currentColor" stroke-width="1.5"></rect>
+                <rect x="2.75" y="3.25" width="11.5" height="5.5" rx="1" fill="currentColor"></rect>
+                <rect x="17.5" y="4" width="2" height="4" rx="1" fill="currentColor"></rect>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Top Floating Navigation Bar -->
+          <div class="app-topbar">
+            <button type="button" class="nav-icon-btn glass-layer" aria-label="Back to flights">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M12.5 4.5L7 10L12.5 15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </button>
+
+            <div class="nav-flight-title">
+              <span class="type-caption-upper tabular-nums">EK 001</span>
+              <span class="status-pill glass-layer type-caption">
+                <span class="status-dot" aria-hidden="true"></span>
+                On time
+              </span>
+            </div>
+
+            <button type="button" class="nav-icon-btn glass-layer" aria-label="Share flight status">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M10 3.5V12.5M10 3.5L6.5 7M10 3.5L13.5 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M4.5 11.5V15C4.5 15.83 5.17 16.5 6 16.5H14C14.83 16.5 15.5 15.83 15.5 15V11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Pass 4: Curved Earth Horizon + Flight Path Inline SVG (100% Offline) -->
+          <div class="hero-visual">
+            <svg
+              class="hero-svg"
+              viewBox="0 0 400 368"
+              preserveAspectRatio="xMidYMid slice"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="earthGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+                  <stop offset="0%" stop-color="var(--earth-top)" stop-opacity="0.92"></stop>
+                  <stop offset="100%" stop-color="var(--earth-deep)" stop-opacity="0.98"></stop>
+                </linearGradient>
+                <radialGradient id="horizonGlow" cx="50%" cy="62%" r="54%">
+                  <stop offset="0%" stop-color="var(--earth-rim)" stop-opacity="0.52"></stop>
+                  <stop offset="55%" stop-color="var(--earth-rim)" stop-opacity="0.12"></stop>
+                  <stop offset="100%" stop-color="var(--earth-rim)" stop-opacity="0"></stop>
+                </radialGradient>
+                <linearGradient id="contrailGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="var(--arc-active)" stop-opacity="0"></stop>
+                  <stop offset="100%" stop-color="var(--arc-active)" stop-opacity="0.95"></stop>
+                </linearGradient>
+                <filter id="planeShadow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#08203c" flood-opacity="0.28"></feDropShadow>
+                </filter>
+              </defs>
+
+              <!-- High-altitude atmospheric horizon glow -->
+              <rect width="400" height="368" fill="url(#horizonGlow)"></rect>
+
+              <!-- Delicate high-altitude cirrus streaks -->
+              <path d="M-10 132 Q92 118 190 134 T410 126" fill="none" stroke="var(--cloud-fill)" stroke-width="10" stroke-linecap="round"></path>
+              <path d="M24 164 Q140 148 258 162 T416 156" fill="none" stroke="var(--cloud-fill)" stroke-width="6" stroke-linecap="round"></path>
+
+              <!-- Curved Earth limb -->
+              <ellipse cx="200" cy="466" rx="348" ry="266" fill="url(#earthGrad)"></ellipse>
+              <path
+                d="M-36 254 Q200 176 436 254"
+                fill="none"
+                stroke="var(--earth-rim)"
+                stroke-width="2.5"
+              ></path>
+
+              <!-- Subtle meridian latitude grid lines on Earth -->
+              <path d="M40 272 Q200 222 360 272" fill="none" stroke="var(--earth-rim)" stroke-opacity="0.2" stroke-width="1"></path>
+              <path d="M98 310 Q146 244 176 206" fill="none" stroke="var(--earth-rim)" stroke-opacity="0.18" stroke-width="1"></path>
+              <path d="M302 310 Q254 244 224 206" fill="none" stroke="var(--earth-rim)" stroke-opacity="0.18" stroke-width="1"></path>
+
+              <!-- Geodesic Flight Path: DXB (left) -> LHR (right) -->
+              <path
+                d="M64 214 Q202 108 338 196"
+                fill="none"
+                stroke="var(--arc-track)"
+                stroke-width="2.25"
+                stroke-dasharray="5 6"
+                stroke-linecap="round"
+              ></path>
+
+              <!-- Completed Flight Segment (~68%) -->
+              <path
+                d="M64 214 Q162 138 250 162"
+                fill="none"
+                stroke="url(#contrailGrad)"
+                stroke-width="3"
+                stroke-linecap="round"
+              ></path>
+
+              <!-- Origin Pin (DXB) -->
+              <circle cx="64" cy="214" r="5" fill="var(--arc-active)" stroke="var(--surface-elevated)" stroke-width="2"></circle>
+
+              <!-- Destination Pin (LHR) -->
+              <circle cx="338" cy="196" r="5" fill="var(--surface-elevated)" stroke="var(--arc-active)" stroke-width="2.5"></circle>
+
+              <!-- Crisp Geometric Aircraft Silhouette Positioned Along Tangent -->
+              <g transform="translate(250, 162) rotate(14)" filter="url(#planeShadow)">
+                <path
+                  d="M14 0 C14 1.3 12 2.2 9.5 2.2 L2.5 2.2 L-3.5 11.5 L-6.2 11.5 L-2.6 2.2 L-8.6 2.2 L-11.2 5.4 L-13.2 5.4 L-11.7 0 L-13.2 -5.4 L-11.2 -5.4 L-8.6 -2.2 L-2.6 -2.2 L-6.2 -11.5 L-3.5 -11.5 L2.5 -2.2 L9.5 -2.2 C12 -2.2 14 -1.3 14 0 Z"
+                  fill="var(--plane-fill)"
+                ></path>
+              </g>
+            </svg>
+            <div class="hero-scrim-top" aria-hidden="true"></div>
+            <div class="hero-scrim-bottom" aria-hidden="true"></div>
+          </div>
+
+          <!-- Floating Glass Flight Details Sheet -->
+          <div class="flight-content">
+            <section class="flight-sheet glass-layer" aria-label="Flight telemetry and arrival">
+              <!-- Pass 1 Primary Anchor: Remaining Time -->
+              <div class="eta-anchor">
+                <div class="eta-primary">
+                  <span class="type-caption-upper eta-label">Remaining</span>
+                  <p class="type-display eta-value tabular-nums" aria-label="2 hours 14 minutes remaining">
+                    <span>2</span><span class="eta-unit">h</span><span>14</span><span class="eta-unit">m</span>
+                  </p>
+                </div>
+
+                <div class="eta-arrival">
+                  <span class="type-caption-upper eta-label">Arrival</span>
+                  <p class="type-heading eta-arrival-time tabular-nums">14:35</p>
+                  <p class="type-caption eta-arrival-sub">GMT · Terminal 3</p>
+                </div>
+              </div>
+
+              <!-- Route Summary (Dubai DXB -> London LHR) -->
+              <div class="route-block">
+                <div class="route-endpoints">
+                  <div class="airport">
+                    <span class="type-heading">DXB</span>
+                    <span class="type-body airport-city">Dubai</span>
+                  </div>
+                  <div class="airport airport-dest">
+                    <span class="type-heading">LHR</span>
+                    <span class="type-body airport-city">London</span>
+                  </div>
+                </div>
+                <div
+                  class="route-progress-track"
+                  role="progressbar"
+                  aria-label="Flight completion"
+                  aria-valuenow="68"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                >
+                  <div class="route-progress-fill"></div>
+                </div>
+              </div>
+
+              <!-- Live Telemetry (Tonal inner cells — NO glass-on-glass) -->
+              <div class="telemetry-grid">
+                <div class="metric-tile">
+                  <span class="type-caption-upper metric-label">Speed</span>
+                  <div class="metric-value-row tabular-nums">
+                    <span class="type-heading">906</span>
+                    <span class="type-caption metric-unit">km/h</span>
+                  </div>
+                </div>
+
+                <div class="metric-tile">
+                  <span class="type-caption-upper metric-label">Altitude</span>
+                  <div class="metric-value-row tabular-nums">
+                    <span class="type-heading">11,910</span>
+                    <span class="type-caption metric-unit">m</span>
+                  </div>
+                </div>
+
+                <div class="metric-tile">
+                  <span class="type-caption-upper metric-label">Outside</span>
+                  <div class="metric-value-row tabular-nums">
+                    <span class="type-heading">-56°C</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Boarding Details (Seat 24A · Belt 7) -->
+              <div class="boarding-row">
+                <div class="boarding-tile">
+                  <span class="type-caption-upper metric-label">Seat</span>
+                  <span class="type-heading tabular-nums">24A</span>
+                </div>
+                <div class="boarding-tile">
+                  <span class="type-caption-upper metric-label">Belt</span>
+                  <span class="type-heading tabular-nums">7</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Simulated Mobile PWA Bottom Safe-Area Home Indicator -->
+          <div class="pwa-home-bar" aria-hidden="true">
+            <span class="home-indicator"></span>
+          </div>
+        </article>
+      </div>
+
+      <p class="type-caption subtitle">
+        Tip: Use Left / Right arrow keys to step passes 0 → 6, or toggle Light / Dark mode above.
+      </p>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var PASS_SPECS = [
+        {
+          id: 0,
+          name: "Baseline (Unstructured)",
+          summary:
+            "Flat boxed layout with 7 ad-hoc font sizes, uneven off-grid padding, nested borders, and the primary ETA (2h 14m) buried at the bottom.",
+          code:
+            "/* Pass 0: Baseline Problems */\n" +
+            "/* 7 inconsistent sizes (10px..23px), cramped 7px/11px pads */\n" +
+            ".eta-anchor { order: 4; font-size: 19px; }\n" +
+            ".hero-visual { margin: 11px 13px; border: 2px solid; }"
+        },
+        {
+          id: 1,
+          name: "Visual Hierarchy",
+          summary:
+            "Promotes the single focal metric (2h 14m) to the top anchor, removes competing inner borders, demotes labels to muted text, and reserves accent color for On time & route progress.",
+          code:
+            "/* Pass 1: Put the One Thing First */\n" +
+            ".eta-anchor { order: 0; } /* Focal metric promoted first */\n" +
+            ".metric-label { color: var(--text-muted); }\n" +
+            ".metric-tile { border: 0; background: var(--surface-tonal); }"
+        },
+        {
+          id: 2,
+          name: "8-Point Spatial Grid",
+          summary:
+            "Snaps all margins, paddings, and gaps to 8px multiples (4px micro only), aligns concentric radii (outer 32px - 16px pad = 16px inner), and enlarges tap targets to 48px.",
+          code:
+            "/* Pass 2: 8pt Rhythm & Concentric Radii */\n" +
+            ".flight-sheet { padding: var(--space-6) var(--space-4); border-radius: var(--radius-xl); }\n" +
+            ".metric-tile { border-radius: var(--radius-md); } /* 32 - 16 = 16px */\n" +
+            ".nav-icon-btn { min-inline-size: var(--space-12); min-block-size: var(--space-12); }"
+        },
+        {
+          id: 3,
+          name: "Constrained 4-Size Type Scale",
+          summary:
+            "Cuts typography down to strictly 4 roles (Display 40px, Heading 20px, Body 16px, Caption 12px), adds a value/unit typographic split on 2h 14m, and enables tabular-nums.",
+          code:
+            "/* Pass 3: Strictly 4 Semantic Font Sizes */\n" +
+            "--text-display: clamp(2.25rem, 4vw + 1rem, 2.5rem); /* 700, -0.025em */\n" +
+            "--text-heading: 1.25rem; --text-body: 1rem; --text-caption: 0.75rem;\n" +
+            ".tabular-nums { font-variant-numeric: tabular-nums; }"
+        },
+        {
+          id: 4,
+          name: "Full-Bleed Hero",
+          summary:
+            "Breaks the Earth-horizon artwork out of its flat box to bleed edge-to-edge behind the PWA safe-area status bar and floating controls, softened by multi-stop gradient scrims.",
+          code:
+            "/* Pass 4: Edge-to-Edge Composition + Multi-Stop Easing Scrims */\n" +
+            ".hero-visual { position: absolute; inset-block-start: 0; inset-inline: 0; border-radius: 0; }\n" +
+            ".hero-scrim-bottom { background: linear-gradient(180deg, transparent 0%, rgba(237, 244, 251, 0.35) 38%, rgba(237, 244, 251, 0.82) 74%, var(--surface-canvas) 100%); }"
+        },
+        {
+          id: 5,
+          name: "Layered Glass",
+          summary:
+            "Floats top navigation buttons, On time pill, and the primary detail sheet on calibrated frosted glass (blur 16px, saturate 140%) with WCAG AA contrast and reduced-transparency fallback.",
+          code:
+            "/* Pass 5: Calibrated Layered Glass (No Glass-on-Glass) */\n" +
+            ".glass-layer {\n" +
+            "  background: var(--glass-bg); border-color: var(--glass-border);\n" +
+            "  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));\n" +
+            "  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));\n" +
+            "}"
+        },
+        {
+          id: 6,
+          name: "Ambient Light",
+          summary:
+            "Adds palette-derived radial sky & horizon ambient light (8–15% opacity), top-edge specular inset highlights, and color-tinted diffused shadows for quiet natural depth.",
+          code:
+            "/* Pass 6: Ambient Light & Specular Rim */\n" +
+            "background-image:\n" +
+            "  radial-gradient(ellipse at 50% 8%, var(--ambient-primary), transparent 68%),\n" +
+            "  radial-gradient(ellipse at 85% 78%, var(--ambient-secondary), transparent 64%);\n" +
+            "box-shadow: inset 0 1px 0 var(--glass-specular), var(--glass-shadow);"
+        }
+      ];
+
+      var appEl = document.getElementById("flight-app");
+      var counterEl = document.getElementById("pass-counter");
+      var headingEl = document.getElementById("stepper-heading");
+      var summaryEl = document.getElementById("delta-summary");
+      var codeEl = document.getElementById("delta-code");
+      var prevBtn = document.getElementById("prev-pass");
+      var nextBtn = document.getElementById("next-pass");
+      var compareBtn = document.getElementById("compare-toggle");
+      var stepButtons = Array.prototype.slice.call(document.querySelectorAll("[data-step]"));
+      var checkItems = Array.prototype.slice.call(document.querySelectorAll("[data-check]"));
+      var themeButtons = Array.prototype.slice.call(document.querySelectorAll("[data-theme-choice]"));
+
+      var currentPass = 6;
+      var lastPolishedPass = 6;
+
+      function applyPass(passIndex) {
+        currentPass = Math.max(0, Math.min(6, passIndex));
+        if (currentPass > 0) {
+          lastPolishedPass = currentPass;
+        }
+
+        appEl.setAttribute("data-pass", String(currentPass));
+        for (var p = 1; p <= 6; p++) {
+          appEl.classList.toggle("has-pass-" + p, currentPass >= p);
+        }
+
+        var spec = PASS_SPECS[currentPass];
+        counterEl.textContent = "Pass " + spec.id + " / 6";
+        headingEl.textContent = spec.name;
+        summaryEl.textContent = spec.summary;
+        codeEl.textContent = spec.code;
+
+        prevBtn.disabled = currentPass === 0;
+        nextBtn.disabled = currentPass === 6;
+        compareBtn.textContent = currentPass === 0 ? "Restore " + lastPolishedPass + "/6" : "Compare 0/6";
+
+        stepButtons.forEach(function (btn) {
+          var step = Number(btn.getAttribute("data-step"));
+          btn.setAttribute("aria-pressed", String(step === currentPass));
+          btn.setAttribute("data-completed", String(step > 0 && step <= currentPass));
+        });
+
+        checkItems.forEach(function (item) {
+          var idx = Number(item.getAttribute("data-check"));
+          item.setAttribute("data-active", String(currentPass >= idx));
+        });
+      }
+
+      stepButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applyPass(Number(btn.getAttribute("data-step")));
+        });
+      });
+
+      prevBtn.addEventListener("click", function () {
+        applyPass(currentPass - 1);
+      });
+
+      nextBtn.addEventListener("click", function () {
+        applyPass(currentPass + 1);
+      });
+
+      compareBtn.addEventListener("click", function () {
+        applyPass(currentPass === 0 ? lastPolishedPass : 0);
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.target && /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) {
+          return;
+        }
+        if (event.key === "ArrowLeft") {
+          applyPass(currentPass - 1);
+        } else if (event.key === "ArrowRight") {
+          applyPass(currentPass + 1);
+        }
+      });
+
+      /* Theme Toggle (System / Light / Dark synced with <meta name="color-scheme">) */
+      var colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+
+      function updateThemeColorMeta(choice) {
+        var lightMeta = document.querySelector('meta[name="theme-color"][media*="light"]');
+        var darkMeta = document.querySelector('meta[name="theme-color"][media*="dark"]');
+        if (!lightMeta || !darkMeta) {
+          return;
+        }
+        if (choice === "system") {
+          lightMeta.content = "#d8ecff";
+          darkMeta.content = "#071527";
+        } else {
+          var pinnedColor = choice === "dark" ? "#071527" : "#d8ecff";
+          lightMeta.content = pinnedColor;
+          darkMeta.content = pinnedColor;
+        }
+      }
+
+      function applyTheme(choice, persist) {
+        if (choice === "light" || choice === "dark") {
+          document.documentElement.dataset.theme = choice;
+          if (colorSchemeMeta) {
+            colorSchemeMeta.content = choice;
+          }
+          if (persist) {
+            try {
+              localStorage.setItem("ui-polish-color-scheme", choice);
+            } catch (e) {
+              /* Ignore storage errors */
+            }
+          }
+        } else {
+          delete document.documentElement.dataset.theme;
+          if (colorSchemeMeta) {
+            colorSchemeMeta.content = "light dark";
+          }
+          if (persist) {
+            try {
+              localStorage.removeItem("ui-polish-color-scheme");
+            } catch (e) {
+              /* Ignore storage errors */
+            }
+          }
+        }
+
+        themeButtons.forEach(function (btn) {
+          btn.setAttribute("aria-pressed", String(btn.getAttribute("data-theme-choice") === choice));
+        });
+
+        updateThemeColorMeta(choice);
+      }
+
+      themeButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applyTheme(btn.getAttribute("data-theme-choice") || "system", true);
+        });
+      });
+
+      window.addEventListener("storage", function (event) {
+        if (event.key === "ui-polish-color-scheme") {
+          applyTheme(event.newValue || "system", false);
+        }
+      });
+
+      var initialTheme = document.documentElement.dataset.theme || "system";
+      applyTheme(initialTheme, false);
+      applyPass(6);
+    })();
+  </script>
+</body>
+</html>

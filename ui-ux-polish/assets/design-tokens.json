@@ -1,0 +1,878 @@
+{
+  "$description": "UI/UX Polish (6-Pass Visual Elevation) canonical design tokens in W3C Design Tokens Community Group (DTCG) format. Maps 1:1 with assets/design-tokens.css, references/01-structure-foundation.md, and references/02-depth-atmosphere.md.",
+  "space": {
+    "$description": "8-point spatial grid with a 4px micro half-step. Avoid arbitrary off-grid spacing values.",
+    "1": {
+      "$value": "4px",
+      "$type": "dimension",
+      "$description": "Micro half-step only: icon-to-label gap, compact status pill vertical padding, inline badge spacing.",
+      "$extensions": {
+        "com.ui-ux-polish": {
+          "cssVar": "--space-1",
+          "rem": "0.25rem",
+          "gridRule": "micro-only"
+        }
+      }
+    },
+    "2": {
+      "$value": "8px",
+      "$type": "dimension",
+      "$description": "Tight spacing between directly related sibling elements and minimum gap between adjacent touch targets.",
+      "$extensions": {
+        "com.ui-ux-polish": {
+          "cssVar": "--space-2",
+          "rem": "0.5rem"
+        }
+      }
+    },
+    "4": {
+      "$value": "16px",
+      "$type": "dimension",
+      "$description": "Standard card and container padding, default mobile side margin, and compact grid gutter.",
+      "$extensions": {
+        "com.ui-ux-polish": {
+          "cssVar": "--space-4",
+          "rem": "1rem"
+        }
+      }
+    },
+    "6": {
+      "$value": "24px",
+      "$type": "dimension",
+      "$description": "Group separation inside containers, tablet/desktop card padding, and desktop grid gutter.",
+      "$extensions": {
+        "com.ui-ux-polish": {
+          "cssVar": "--space-6",
+          "rem": "1.5rem"
+        }
+      }
+    },
+    "8": {
+      "$value": "32px",
+      "$type": "dimension",
+      "$description": "Distinct section separation and spacious desktop side margins.",
+      "$extensions": {
+        "com.ui-ux-polish": {
+          "cssVar": "--space-8",
+          "rem": "2rem"
+        }
+      }
+    },
+    "12": {
+      "$value": "48px",
+      "$type": "dimension",
+      "$description": "Major vertical rhythm between top-level page bands.",
+      "$extensions": {
+        "com.ui-ux-polish": {
+          "cssVar": "--space-12",
+          "rem": "3rem"
+        }
+      }
+    },
+    "16": {
+      "$value": "64px",
+      "$type": "dimension",
+      "$description": "Hero and page-level vertical breathing room.",
+      "$extensions": {
+        "com.ui-ux-polish": {
+          "cssVar": "--space-16",
+          "rem": "4rem"
+        }
+      }
+    }
+  },
+  "radius": {
+    "$description": "Concentric corner radii following R_outer = R_inner + padding so nested corners stay optically parallel.",
+    "sm": {
+      "$value": "8px",
+      "$type": "dimension",
+      "$description": "Nested inset tiles, inputs, compact buttons, and children inside 24px cards with 16px padding (24 - 16 = 8).",
+      "$extensions": {
+        "com.ui-ux-polish": {
+          "cssVar": "--radius-sm"
+        }
+      }
+    },
+    "md": {
+      "$value": "16px",
+      "$type": "dimension",
+      "$description": "Standalone compact cards, popovers, and inner panels inside 32px sheets with 16px padding (32 - 16 = 16).",
+      "$extensions": {
+        "com.ui-ux-polish": {
+          "cssVar": "--radius-md"
+        }
+      }
+    },
+    "lg": {
+      "$value": "24px",
+      "$type": "dimension",
+      "$description": "Standard feature cards, floating detail panels, and primary content containers.",
+      "$extensions": {
+        "com.ui-ux-polish": {
+          "cssVar": "--radius-lg"
+        }
+      }
+    },
+    "xl": {
+      "$value": "32px",
+      "$type": "dimension",
+      "$description": "Bottom sheets, modals, floating dock containers, and hero sheet overlays.",
+      "$extensions": {
+        "com.ui-ux-polish": {
+          "cssVar": "--radius-xl"
+        }
+      }
+    },
+    "pill": {
+      "$value": "9999px",
+      "$type": "dimension",
+      "$description": "Full capsule pills, status badges, segmented controls, and circular icon buttons.",
+      "$extensions": {
+        "com.ui-ux-polish": {
+          "cssVar": "--radius-pill"
+        }
+      }
+    }
+  },
+  "touchTarget": {
+    "$description": "Cross-platform minimum interactive hit-box dimensions.",
+    "min": {
+      "$value": "44px",
+      "$type": "dimension",
+      "$description": "Minimum touch target for iOS (44pt) and Web/PWA (44px, WCAG 2.5.8 / 2.5.5).",
+      "$extensions": {
+        "com.ui-ux-polish": {
+          "cssVar": "--touch-target-min"
+        }
+      }
+    },
+    "android": {
+      "$value": "48px",
+      "$type": "dimension",
+      "$description": "Minimum touch target for Android Material 3 (48dp) and preferred primary mobile CTA height.",
+      "$extensions": {
+        "com.ui-ux-polish": {
+          "cssVar": "--touch-target-android"
+        }
+      }
+    }
+  },
+  "typography": {
+    "$description": "Constrained 4-level semantic type scale. Maximum 4 distinct font sizes per screen.",
+    "fontFamily": {
+      "sans": {
+        "$value": [
+          "Inter",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Segoe UI",
+          "Roboto",
+          "Helvetica Neue",
+          "Arial",
+          "sans-serif"
+        ],
+        "$type": "fontFamily",
+        "$description": "Primary clean geometric/humanist sans-serif UI font stack.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--font-sans"
+          }
+        }
+      },
+      "mono": {
+        "$value": [
+          "JetBrains Mono",
+          "ui-monospace",
+          "SFMono-Regular",
+          "Menlo",
+          "Monaco",
+          "Consolas",
+          "monospace"
+        ],
+        "$type": "fontFamily",
+        "$description": "Monospace stack for codes, coordinates, and technical telemetry.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--font-mono"
+          }
+        }
+      }
+    },
+    "constraint": {
+      "maxFontSizesPerScreen": {
+        "$value": 4,
+        "$type": "number",
+        "$description": "Hard ceiling on distinct semantic font sizes rendered on a single screen (Display, Heading, Body, Caption)."
+      },
+      "proseMeasure": {
+        "$value": "65ch",
+        "$type": "dimension",
+        "$description": "Optimal readable prose line length inside the 45ch-75ch comfort range.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--measure-prose",
+            "minCh": 45,
+            "maxCh": 75
+          }
+        }
+      }
+    },
+    "role": {
+      "display": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontSize": "clamp(2.25rem, 4vw + 1rem, 3rem)",
+          "fontWeight": 700,
+          "lineHeight": 1.08,
+          "letterSpacing": "-0.025em"
+        },
+        "$type": "typography",
+        "$description": "Tier 1 primary focal anchor: single primary metric, KPI, countdown, or hero headline (36px-48px, weight 600-700).",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--text-display",
+            "minPx": 36,
+            "maxPx": 48,
+            "weightRange": [600, 700],
+            "tabularNumsRecommended": true
+          }
+        }
+      },
+      "heading": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontSize": "clamp(1.125rem, 1vw + 0.9rem, 1.375rem)",
+          "fontWeight": 600,
+          "lineHeight": 1.25,
+          "letterSpacing": "-0.01em"
+        },
+        "$type": "typography",
+        "$description": "Tier 2 section titles, sheet headers, route/entity codes, and secondary card titles (18px-22px, weight 600).",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--text-heading",
+            "minPx": 18,
+            "maxPx": 22,
+            "weightRange": [600, 600]
+          }
+        }
+      },
+      "body": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontSize": "1rem",
+          "fontWeight": 400,
+          "lineHeight": 1.5,
+          "letterSpacing": "0em"
+        },
+        "$type": "typography",
+        "$description": "Readable copy, primary list values, form inputs, and interactive controls (16px default; 14px-16px range, weight 400-500).",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--text-body",
+            "minPx": 14,
+            "maxPx": 16,
+            "weightRange": [400, 500]
+          }
+        }
+      },
+      "caption": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontSize": "0.75rem",
+          "fontWeight": 500,
+          "lineHeight": 1.3,
+          "letterSpacing": "0.01em"
+        },
+        "$type": "typography",
+        "$description": "Tier 3 field labels, units, timestamps, status pills, and helper text (12px default; 11px-12px range, weight 500; +0.04em tracking when uppercase).",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--text-caption",
+            "minPx": 11,
+            "maxPx": 12,
+            "weightRange": [500, 500],
+            "uppercaseLetterSpacing": "0.04em"
+          }
+        }
+      }
+    }
+  },
+  "color": {
+    "$description": "Calibrated Light Mode and Dark Mode semantic surface, text, accent, and status tokens. Every text and signal token exceeds WCAG AA (>= 4.5:1) against both canvas and elevated surfaces.",
+    "light": {
+      "surface": {
+        "canvas": {
+          "$value": "#f4f7fb",
+          "$type": "color",
+          "$description": "Light Mode atmospheric base canvas background.",
+          "$extensions": {
+            "com.ui-ux-polish": {
+              "cssVar": "--surface-canvas",
+              "oklch": "oklch(97.5% 0.006 255.5)"
+            }
+          }
+        },
+        "elevated": {
+          "$value": "#ffffff",
+          "$type": "color",
+          "$description": "Light Mode elevated opaque surface for cards, forms, and reduced-transparency fallbacks.",
+          "$extensions": {
+            "com.ui-ux-polish": {
+              "cssVar": "--surface-elevated",
+              "oklch": "oklch(100.0% 0.000 0.0)"
+            }
+          }
+        }
+      },
+      "text": {
+        "primary": {
+          "$value": "#0f172a",
+          "$type": "color",
+          "$description": "Light Mode primary ink for Display anchors, Headings, and key values (16.6:1 on canvas).",
+          "$extensions": {
+            "com.ui-ux-polish": {
+              "cssVar": "--text-primary",
+              "oklch": "oklch(20.8% 0.040 265.8)",
+              "contrastOnCanvas": 16.61
+            }
+          }
+        },
+        "secondary": {
+          "$value": "#475569",
+          "$type": "color",
+          "$description": "Light Mode secondary ink for supporting prose, subtitles, and captions over glass (7.1:1 on canvas).",
+          "$extensions": {
+            "com.ui-ux-polish": {
+              "cssVar": "--text-secondary",
+              "oklch": "oklch(44.6% 0.037 257.3)",
+              "contrastOnCanvas": 7.05
+            }
+          }
+        },
+        "muted": {
+          "$value": "#59677b",
+          "$type": "color",
+          "$description": "Light Mode muted ink for labels, units, and timestamps on opaque surfaces (5.4:1 on canvas).",
+          "$extensions": {
+            "com.ui-ux-polish": {
+              "cssVar": "--text-muted",
+              "oklch": "oklch(51.0% 0.036 257.3)",
+              "contrastOnCanvas": 5.35
+            }
+          }
+        }
+      },
+      "accent": {
+        "primary": {
+          "$value": "#0b63ce",
+          "$type": "color",
+          "$description": "Light Mode intentional primary accent for the single primary CTA and active states (5.3:1 on canvas).",
+          "$extensions": {
+            "com.ui-ux-polish": {
+              "cssVar": "--accent-primary",
+              "oklch": "oklch(51.8% 0.182 257.6)",
+              "contrastOnCanvas": 5.3
+            }
+          }
+        }
+      },
+      "status": {
+        "positive": {
+          "$value": "#0d7a4e",
+          "$type": "color",
+          "$description": "Light Mode positive status signal (confirmed, on-time, positive delta; 5.0:1 on canvas).",
+          "$extensions": {
+            "com.ui-ux-polish": {
+              "cssVar": "--status-positive",
+              "oklch": "oklch(51.2% 0.114 158.9)",
+              "contrastOnCanvas": 5.0
+            }
+          }
+        },
+        "warning": {
+          "$value": "#9a5806",
+          "$type": "color",
+          "$description": "Light Mode warning status signal (delay, pending verification, threshold alert; 5.2:1 on canvas).",
+          "$extensions": {
+            "com.ui-ux-polish": {
+              "cssVar": "--status-warning",
+              "oklch": "oklch(52.6% 0.119 62.0)",
+              "contrastOnCanvas": 5.18
+            }
+          }
+        },
+        "critical": {
+          "$value": "#c42836",
+          "$type": "color",
+          "$description": "Light Mode critical status signal (error, cancelled, destructive confirmation; 5.3:1 on canvas).",
+          "$extensions": {
+            "com.ui-ux-polish": {
+              "cssVar": "--status-critical",
+              "oklch": "oklch(53.7% 0.190 22.4)",
+              "contrastOnCanvas": 5.28
+            }
+          }
+        }
+      }
+    },
+    "dark": {
+      "surface": {
+        "canvas": {
+          "$value": "#0b101b",
+          "$type": "color",
+          "$description": "Dark Mode deep midnight-slate base canvas (avoids sterile pure black and violet clichés).",
+          "$extensions": {
+            "com.ui-ux-polish": {
+              "cssVar": "--surface-canvas",
+              "oklch": "oklch(17.4% 0.024 265.2)"
+            }
+          }
+        },
+        "elevated": {
+          "$value": "#141b29",
+          "$type": "color",
+          "$description": "Dark Mode additive-luminance elevated surface for cards, forms, and reduced-transparency fallbacks.",
+          "$extensions": {
+            "com.ui-ux-polish": {
+              "cssVar": "--surface-elevated",
+              "oklch": "oklch(22.2% 0.029 263.7)"
+            }
+          }
+        }
+      },
+      "text": {
+        "primary": {
+          "$value": "#f1f5f9",
+          "$type": "color",
+          "$description": "Dark Mode primary crisp off-white ink avoiding pure-white halation (17.4:1 on canvas).",
+          "$extensions": {
+            "com.ui-ux-polish": {
+              "cssVar": "--text-primary",
+              "oklch": "oklch(96.8% 0.007 247.9)",
+              "contrastOnCanvas": 17.36
+            }
+          }
+        },
+        "secondary": {
+          "$value": "#b6c2d4",
+          "$type": "color",
+          "$description": "Dark Mode secondary ink for supporting copy, subtitles, and glass labels (10.6:1 on canvas).",
+          "$extensions": {
+            "com.ui-ux-polish": {
+              "cssVar": "--text-secondary",
+              "oklch": "oklch(81.0% 0.029 258.4)",
+              "contrastOnCanvas": 10.56
+            }
+          }
+        },
+        "muted": {
+          "$value": "#8b9bb4",
+          "$type": "color",
+          "$description": "Dark Mode muted ink for field labels, units, and timestamps on opaque surfaces (6.7:1 on canvas).",
+          "$extensions": {
+            "com.ui-ux-polish": {
+              "cssVar": "--text-muted",
+              "oklch": "oklch(68.5% 0.041 259.3)",
+              "contrastOnCanvas": 6.74
+            }
+          }
+        }
+      },
+      "accent": {
+        "primary": {
+          "$value": "#4da3ff",
+          "$type": "color",
+          "$description": "Dark Mode luminous sky-blue primary accent for primary CTA and active states (7.2:1 on canvas).",
+          "$extensions": {
+            "com.ui-ux-polish": {
+              "cssVar": "--accent-primary",
+              "oklch": "oklch(70.5% 0.159 252.4)",
+              "contrastOnCanvas": 7.24
+            }
+          }
+        }
+      },
+      "status": {
+        "positive": {
+          "$value": "#34d399",
+          "$type": "color",
+          "$description": "Dark Mode positive status signal (9.9:1 on canvas).",
+          "$extensions": {
+            "com.ui-ux-polish": {
+              "cssVar": "--status-positive",
+              "oklch": "oklch(77.3% 0.153 163.2)",
+              "contrastOnCanvas": 9.89
+            }
+          }
+        },
+        "warning": {
+          "$value": "#fbbf24",
+          "$type": "color",
+          "$description": "Dark Mode warning status signal (11.4:1 on canvas).",
+          "$extensions": {
+            "com.ui-ux-polish": {
+              "cssVar": "--status-warning",
+              "oklch": "oklch(83.7% 0.164 84.4)",
+              "contrastOnCanvas": 11.39
+            }
+          }
+        },
+        "critical": {
+          "$value": "#f87171",
+          "$type": "color",
+          "$description": "Dark Mode critical status signal (6.9:1 on canvas).",
+          "$extensions": {
+            "com.ui-ux-polish": {
+              "cssVar": "--status-critical",
+              "oklch": "oklch(71.1% 0.166 22.2)",
+              "contrastOnCanvas": 6.88
+            }
+          }
+        }
+      }
+    }
+  },
+  "glass": {
+    "$description": "Pass 5 layered glass and elevation tokens calibrated for Light Mode and Dark Mode. Never stack glass on glass; cap mobile viewports to 2-3 live blur regions.",
+    "shared": {
+      "blur": {
+        "$value": "16px",
+        "$type": "dimension",
+        "$description": "Standard optical backdrop blur radius.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--glass-blur"
+          }
+        }
+      },
+      "saturate": {
+        "$value": 1.4,
+        "$type": "number",
+        "$description": "Backdrop saturation boost (140%) preserving chromatic richness beneath frosted surfaces.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--glass-saturate",
+            "cssValue": "140%"
+          }
+        }
+      },
+      "maxLiveBlurRegionsMobile": {
+        "$value": 3,
+        "$type": "number",
+        "$description": "Maximum simultaneous live backdrop-filter regions permitted in a mobile viewport."
+      }
+    },
+    "light": {
+      "bg": {
+        "$value": "rgba(255, 255, 255, 0.72)",
+        "$type": "color",
+        "$description": "Light Mode base floating glass fill for nav controls and status pills.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--glass-bg",
+            "oklch": "oklch(100.0% 0.000 0.0 / 0.72)"
+          }
+        }
+      },
+      "bgElevated": {
+        "$value": "rgba(255, 255, 255, 0.86)",
+        "$type": "color",
+        "$description": "Light Mode high-legibility elevated glass fill for detail sheets and busy hero backdrops.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--glass-bg-elevated",
+            "oklch": "oklch(100.0% 0.000 0.0 / 0.86)"
+          }
+        }
+      },
+      "border": {
+        "$value": "rgba(255, 255, 255, 0.35)",
+        "$type": "color",
+        "$description": "Light Mode 1px translucent glass perimeter border.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--glass-border",
+            "oklch": "oklch(100.0% 0.000 0.0 / 0.35)"
+          }
+        }
+      },
+      "specular": {
+        "$value": "rgba(255, 255, 255, 0.75)",
+        "$type": "color",
+        "$description": "Light Mode top-edge specular rim highlight (inset 0 1px 0).",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--glass-specular",
+            "oklch": "oklch(100.0% 0.000 0.0 / 0.75)"
+          }
+        }
+      },
+      "shadow": {
+        "$value": [
+          {
+            "color": "rgba(15, 35, 66, 0.12)",
+            "offsetX": "0px",
+            "offsetY": "12px",
+            "blur": "32px",
+            "spread": "-8px"
+          },
+          {
+            "color": "rgba(15, 35, 66, 0.06)",
+            "offsetX": "0px",
+            "offsetY": "2px",
+            "blur": "8px",
+            "spread": "-2px"
+          }
+        ],
+        "$type": "shadow",
+        "$description": "Light Mode dual-layer cool-tinted ambient diffusion and contact elevation shadow.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--glass-shadow",
+            "cssValue": "0 12px 32px -8px rgba(15, 35, 66, 0.12), 0 2px 8px -2px rgba(15, 35, 66, 0.06)"
+          }
+        }
+      }
+    },
+    "dark": {
+      "bg": {
+        "$value": "rgba(20, 24, 34, 0.62)",
+        "$type": "color",
+        "$description": "Dark Mode base floating glass fill for nav controls and status pills.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--glass-bg",
+            "oklch": "oklch(21.0% 0.021 267.6 / 0.62)"
+          }
+        }
+      },
+      "bgElevated": {
+        "$value": "rgba(26, 33, 48, 0.78)",
+        "$type": "color",
+        "$description": "Dark Mode high-legibility elevated glass fill for detail sheets and busy hero backdrops.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--glass-bg-elevated",
+            "oklch": "oklch(24.8% 0.030 264.9 / 0.78)"
+          }
+        }
+      },
+      "border": {
+        "$value": "rgba(255, 255, 255, 0.14)",
+        "$type": "color",
+        "$description": "Dark Mode crisp 1px perimeter highlight border separating glass from midnight canvas.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--glass-border",
+            "oklch": "oklch(100.0% 0.000 0.0 / 0.14)"
+          }
+        }
+      },
+      "specular": {
+        "$value": "rgba(255, 255, 255, 0.22)",
+        "$type": "color",
+        "$description": "Dark Mode subtle overhead top-edge specular catch-light (inset 0 1px 0).",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--glass-specular",
+            "oklch": "oklch(100.0% 0.000 0.0 / 0.22)"
+          }
+        }
+      },
+      "shadow": {
+        "$value": [
+          {
+            "color": "rgba(3, 8, 20, 0.58)",
+            "offsetX": "0px",
+            "offsetY": "18px",
+            "blur": "42px",
+            "spread": "-10px"
+          },
+          {
+            "color": "rgba(3, 8, 20, 0.36)",
+            "offsetX": "0px",
+            "offsetY": "4px",
+            "blur": "12px",
+            "spread": "-2px"
+          }
+        ],
+        "$type": "shadow",
+        "$description": "Dark Mode deep midnight-tinted ambient diffusion and contact elevation shadow.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--glass-shadow",
+            "cssValue": "0 18px 42px -10px rgba(3, 8, 20, 0.58), 0 4px 12px -2px rgba(3, 8, 20, 0.36)"
+          }
+        }
+      }
+    }
+  },
+  "ambient": {
+    "$description": "Pass 4 & Pass 6 palette-derived ambient lighting washes (strictly 6%-15% opacity) and multi-stop hero scrims.",
+    "opacityEnvelope": {
+      "min": {
+        "$value": 0.06,
+        "$type": "number",
+        "$description": "Minimum effective ambient wash opacity (6%)."
+      },
+      "max": {
+        "$value": 0.15,
+        "$type": "number",
+        "$description": "Maximum restrained ambient wash opacity (15%) to preserve legibility and avoid neon glow."
+      }
+    },
+    "light": {
+      "primary": {
+        "$value": "rgba(14, 116, 214, 0.11)",
+        "$type": "color",
+        "$description": "Light Mode overhead sky-blue radial ambient wash at 11% opacity.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--ambient-primary",
+            "oklch": "oklch(56.1% 0.172 253.9 / 0.11)"
+          }
+        }
+      },
+      "secondary": {
+        "$value": "rgba(56, 189, 248, 0.08)",
+        "$type": "color",
+        "$description": "Light Mode lateral horizon counter-wash at 8% opacity.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--ambient-secondary",
+            "oklch": "oklch(75.4% 0.139 232.7 / 0.08)"
+          }
+        }
+      },
+      "scrimTop": {
+        "$value": [
+          {
+            "color": "rgba(15, 23, 42, 0.42)",
+            "position": 0
+          },
+          {
+            "color": "rgba(15, 23, 42, 0.18)",
+            "position": 0.45
+          },
+          {
+            "color": "rgba(15, 23, 42, 0)",
+            "position": 1
+          }
+        ],
+        "$type": "gradient",
+        "$description": "Light Mode 3-stop top scrim protecting floating navigation chrome over bright hero imagery.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--ambient-scrim-top",
+            "cssValue": "linear-gradient(180deg, rgba(15, 23, 42, 0.42) 0%, rgba(15, 23, 42, 0.18) 45%, rgba(15, 23, 42, 0) 100%)"
+          }
+        }
+      },
+      "scrimBottom": {
+        "$value": [
+          {
+            "color": "rgba(244, 247, 251, 0)",
+            "position": 0
+          },
+          {
+            "color": "rgba(244, 247, 251, 0.35)",
+            "position": 0.38
+          },
+          {
+            "color": "rgba(244, 247, 251, 0.82)",
+            "position": 0.74
+          },
+          {
+            "color": "rgba(244, 247, 251, 1)",
+            "position": 1
+          }
+        ],
+        "$type": "gradient",
+        "$description": "Light Mode 4-stop easing scrim dissolving hero media smoothly into --surface-canvas.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--ambient-scrim-bottom",
+            "cssValue": "linear-gradient(180deg, rgba(244, 247, 251, 0) 0%, rgba(244, 247, 251, 0.35) 38%, rgba(244, 247, 251, 0.82) 74%, rgba(244, 247, 251, 1) 100%)"
+          }
+        }
+      }
+    },
+    "dark": {
+      "primary": {
+        "$value": "rgba(56, 152, 255, 0.14)",
+        "$type": "color",
+        "$description": "Dark Mode overhead atmospheric blue radial wash at 14% opacity.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--ambient-primary",
+            "oklch": "oklch(67.5% 0.176 253.3 / 0.14)"
+          }
+        }
+      },
+      "secondary": {
+        "$value": "rgba(20, 184, 166, 0.08)",
+        "$type": "color",
+        "$description": "Dark Mode lateral teal-cyan horizon counter-wash at 8% opacity.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--ambient-secondary",
+            "oklch": "oklch(70.4% 0.123 182.5 / 0.08)"
+          }
+        }
+      },
+      "scrimTop": {
+        "$value": [
+          {
+            "color": "rgba(6, 10, 18, 0.62)",
+            "position": 0
+          },
+          {
+            "color": "rgba(6, 10, 18, 0.26)",
+            "position": 0.48
+          },
+          {
+            "color": "rgba(6, 10, 18, 0)",
+            "position": 1
+          }
+        ],
+        "$type": "gradient",
+        "$description": "Dark Mode 3-stop top scrim protecting floating navigation chrome over upper hero imagery.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--ambient-scrim-top",
+            "cssValue": "linear-gradient(180deg, rgba(6, 10, 18, 0.62) 0%, rgba(6, 10, 18, 0.26) 48%, rgba(6, 10, 18, 0) 100%)"
+          }
+        }
+      },
+      "scrimBottom": {
+        "$value": [
+          {
+            "color": "rgba(11, 16, 27, 0)",
+            "position": 0
+          },
+          {
+            "color": "rgba(11, 16, 27, 0.42)",
+            "position": 0.38
+          },
+          {
+            "color": "rgba(11, 16, 27, 0.86)",
+            "position": 0.74
+          },
+          {
+            "color": "rgba(11, 16, 27, 1)",
+            "position": 1
+          }
+        ],
+        "$type": "gradient",
+        "$description": "Dark Mode 4-stop easing scrim dissolving hero media smoothly into --surface-canvas.",
+        "$extensions": {
+          "com.ui-ux-polish": {
+            "cssVar": "--ambient-scrim-bottom",
+            "cssValue": "linear-gradient(180deg, rgba(11, 16, 27, 0) 0%, rgba(11, 16, 27, 0.42) 38%, rgba(11, 16, 27, 0.86) 74%, rgba(11, 16, 27, 1) 100%)"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,356 @@
+/* ==========================================================================
+   UI Motion Craft — Canonical Motion Tokens & High-Craft Utilities
+   Doctrine: "Fast, Quiet, Physical"
+   Sync 1:1 with assets/motion-tokens.json, references/01-physics-and-ux-laws.md,
+   and references/02-micro-interaction-patterns.md.
+
+   Compositor-Only Guarantee:
+     Every utility below transitions strictly GPU-composited properties
+     (transform, opacity, clip-path) — never layout-triggering geometry
+     or broad all-property transitions.
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     Durations (Standard Interactive UI Ceiling: <= 300ms)
+     ------------------------------------------------------------------------ */
+  --duration-instant: 0ms;    /* High-frequency tools (Cmd+K), reduced-motion snaps */
+  --duration-press: 100ms;    /* Tactile button press dip */
+  --duration-fast: 150ms;     /* Micro state changes, tooltips, icon toggles, exit fades */
+  --duration-normal: 220ms;   /* Dropdowns, tabs, sheets, card expansions, FLIP sort */
+  --duration-emphasis: 300ms; /* Max standard UI budget; celebratory checkmarks, major spatial shifts */
+  --duration-undo: 6000ms;    /* Reversible delete undo timer window (preserved under reduced motion) */
+
+  /* ------------------------------------------------------------------------
+     Easings (Never use `linear` for interactive UI transitions)
+     ------------------------------------------------------------------------ */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);              /* Entering & settling */
+  --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);           /* On-screen morphs & shifts */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);        /* CSS tactile overshoot approximation */
+  --ease-overshoot: cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Exaggeration / Peak-End celebration */
+  --ease-snappy: cubic-bezier(0.2, 0, 0, 1);               /* Crisp high-frequency UI responses */
+
+  /* ------------------------------------------------------------------------
+     Spring Physics Presets (Reference for JS / WAAPI / Motion / Native Engines)
+     Pair CSS transitions with true velocity-preserving springs whenever available:
+       snappy: { stiffness: 500, damping: 35, mass: 0.8 }  -> press, tab pill, interruptible toggles
+       gentle: { stiffness: 300, damping: 30, mass: 1.0 }  -> expanding cards, FLIP sort, sheets
+       bouncy: { stiffness: 420, damping: 22, mass: 0.9 }  -> rubber-banding, checkmarks, exaggeration
+     ------------------------------------------------------------------------ */
+  --spring-snappy-stiffness: 500;
+  --spring-snappy-damping: 35;
+  --spring-snappy-mass: 0.8;
+
+  --spring-gentle-stiffness: 300;
+  --spring-gentle-damping: 30;
+  --spring-gentle-mass: 1;
+
+  --spring-bouncy-stiffness: 420;
+  --spring-bouncy-damping: 22;
+  --spring-bouncy-mass: 0.9;
+
+  /* ------------------------------------------------------------------------
+     Choreography, Scales & Spatial Constraints
+     ------------------------------------------------------------------------ */
+  --stagger-step: 35ms;
+  --stagger-max: 240ms;       /* Hard cap so long lists never feel sluggish */
+  --follow-through-delay: 40ms;
+  --anticipation-duration: 50ms;
+
+  --scale-press: 0.97;
+  --scale-emphasis: 1.2;
+  --magnetic-max: 6px;
+
+  /* Logical horizontal direction multiplier (+1 in LTR, -1 in RTL) */
+  --slide-dir: 1;
+  --slide-distance: 32px;
+
+  /* Mouse Spotlight defaults (paired with dark focused section) */
+  --spotlight-radius: 260px;
+  --spotlight-color: rgba(77, 163, 255, 0.14);
+}
+
+/* Mandatory RTL inversion for Slide Direction & horizontal choreography */
+[dir="rtl"],
+:dir(rtl) {
+  --slide-dir: -1;
+}
+
+/* ==========================================================================
+   Core Utility Primitives (Compositor-Safe, Interruptible by Default)
+   ========================================================================== */
+
+/* 1. Tactile Button Press (scale: 0.97, 100ms dip, spring-like release) */
+.pressable {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--duration-fast) var(--ease-spring),
+    opacity var(--duration-fast) var(--ease-out);
+}
+
+.pressable:active:not(:disabled):not([aria-disabled="true"]),
+.pressable[data-pressed="true"] {
+  transform: scale(var(--scale-press));
+  transition: transform var(--duration-press) var(--ease-snappy),
+    opacity var(--duration-press) var(--ease-snappy);
+}
+
+/* 2. Sliding Tab Indicator (Single shared compositor-only gliding pill)
+      Drive --indicator-x (px) and --indicator-scale-x (unitless ratio) from JS
+      so the pill glides at 60/120fps without animating left or width. */
+.tab-indicator {
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-start: 0;
+  transform-origin: left center;
+  transform: translate3d(var(--indicator-x, 0px), 0, 0)
+    scaleX(var(--indicator-scale-x, 1));
+  transition: transform var(--duration-normal) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+  pointer-events: none;
+}
+
+[dir="rtl"] .tab-indicator,
+:dir(rtl) .tab-indicator {
+  transform-origin: right center;
+}
+
+/* 3. Rolling Number Counter (Zero horizontal jitter via tabular-nums) */
+.tabular-counter {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.tabular-counter__slot {
+  display: inline-block;
+  inline-size: 1ch;
+  overflow: clip;
+  text-align: center;
+  vertical-align: bottom;
+}
+
+.tabular-counter__reel {
+  display: flex;
+  flex-direction: column;
+  transform: translate3d(0, calc(var(--digit, 0) * -10%), 0);
+  transition: transform var(--duration-normal) var(--ease-out);
+}
+
+/* 4. Origin-Aware Expand (Popovers, menus, sheets, and expanding cards)
+      Set --origin-x and --origin-y from the trigger's bounding rect. */
+.origin-expand {
+  transform-origin: var(--origin-x, 50%) var(--origin-y, 50%);
+  transform: scale(1) translate3d(0, 0, 0);
+  opacity: 1;
+  transition: transform var(--duration-normal) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+}
+
+.origin-expand[data-state="closed"] {
+  transform: scale(0.94) translate3d(0, 4px, 0);
+  opacity: 0;
+  transition: transform var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+}
+
+/* 5. Capped Stagger Entry (Delay capped automatically at --stagger-max: 240ms)
+      Set --stagger-index: 0, 1, 2... on each sibling item. */
+.stagger-item {
+  --stagger-delay: min(
+    calc(var(--stagger-index, 0) * var(--stagger-step)),
+    var(--stagger-max)
+  );
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  transition: transform var(--duration-normal) var(--ease-out)
+      var(--stagger-delay),
+    opacity var(--duration-fast) var(--ease-out) var(--stagger-delay);
+}
+
+.stagger-item[data-state="entering"] {
+  transform: translate3d(0, 10px, 0);
+  opacity: 0;
+}
+
+/* 6. Interruptible Motion Primitive
+      Uses CSS transitions (never blocking @keyframes or pointer-event locks)
+      so a second tap mid-flight reverses smoothly from current progress. */
+.interruptible {
+  pointer-events: auto;
+  transition: transform var(--duration-normal) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out),
+    clip-path var(--duration-normal) var(--ease-out);
+}
+
+/* 7. RTL-Aware Directional Slide Helper (Pattern 9: Slide Direction)
+      Automatically flips travel vector when [dir="rtl"] sets --slide-dir: -1. */
+.slide-step {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  transition: transform var(--duration-normal) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+}
+
+.slide-step[data-enter="next"] {
+  transform: translate3d(
+    calc(var(--slide-dir, 1) * var(--slide-distance)),
+    0,
+    0
+  );
+  opacity: 0;
+}
+
+.slide-step[data-enter="prev"] {
+  transform: translate3d(
+    calc(var(--slide-dir, 1) * var(--slide-distance) * -1),
+    0,
+    0
+  );
+  opacity: 0;
+}
+
+/* ==========================================================================
+   Desktop Fine-Pointer-Only Effects (Never Leak to Touch / Coarse Pointers)
+   ========================================================================== */
+@media (hover: hover) and (pointer: fine) {
+  /* 8. Magnetic Button (Main hero CTA only; displacement hard-clamped <= 6px)
+        Set --magnetic-x and --magnetic-y in px via pointermove handler. */
+  .magnetic-cta {
+    --_mag-x: clamp(
+      calc(var(--magnetic-max) * -1),
+      var(--magnetic-x, 0px),
+      var(--magnetic-max)
+    );
+    --_mag-y: clamp(
+      calc(var(--magnetic-max) * -1),
+      var(--magnetic-y, 0px),
+      var(--magnetic-max)
+    );
+    transform: translate3d(var(--_mag-x), var(--_mag-y), 0);
+    transition: transform var(--duration-normal) var(--ease-spring);
+  }
+
+  .magnetic-cta[data-magnetic-active="true"] {
+    transition: transform var(--duration-press) var(--ease-snappy);
+  }
+
+  .magnetic-cta:active:not(:disabled) {
+    transform: translate3d(var(--_mag-x), var(--_mag-y), 0)
+      scale(var(--scale-press));
+    transition: transform var(--duration-press) var(--ease-snappy);
+  }
+
+  /* 9. Mouse Spotlight (One focused dark section only; pointer-tracked glow)
+        Set --spotlight-x and --spotlight-y in px via pointermove handler. */
+  .mouse-spotlight {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+  }
+
+  .mouse-spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    background: radial-gradient(
+      var(--spotlight-radius) circle at var(--spotlight-x, 50%)
+        var(--spotlight-y, 50%),
+      var(--spotlight-color) 0%,
+      transparent 72%
+    );
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .mouse-spotlight:hover::before,
+  .mouse-spotlight[data-spotlight-active="true"]::before {
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   Accessibility: prefers-reduced-motion & Forced Colors Guardrails
+   Note: --duration-undo MUST remain 6000ms so undo remains usable.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-press: 0ms;
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+    --duration-emphasis: 0ms;
+    --stagger-step: 0ms;
+    --stagger-max: 0ms;
+    --follow-through-delay: 0ms;
+    --anticipation-duration: 0ms;
+    --scale-press: 1;
+    --scale-emphasis: 1;
+    --magnetic-max: 0px;
+    --slide-distance: 0px;
+  }
+
+  .pressable,
+  .tab-indicator,
+  .tabular-counter__reel,
+  .origin-expand,
+  .stagger-item,
+  .interruptible,
+  .slide-step,
+  .magnetic-cta,
+  .mouse-spotlight::before {
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+
+  .origin-expand[data-state="closed"],
+  .stagger-item[data-state="entering"],
+  .slide-step[data-enter="next"],
+  .slide-step[data-enter="prev"] {
+    transform: none;
+  }
+
+  .magnetic-cta,
+  .magnetic-cta:active {
+    transform: none;
+  }
+
+  .mouse-spotlight::before {
+    display: none;
+  }
+}
+
+/* In-app reduced-motion simulation hook (e.g., user preference toggle or playground) */
+[data-reduced-motion="true"] {
+  --duration-press: 0ms;
+  --duration-fast: 0ms;
+  --duration-normal: 0ms;
+  --duration-emphasis: 0ms;
+  --stagger-step: 0ms;
+  --stagger-max: 0ms;
+  --follow-through-delay: 0ms;
+  --anticipation-duration: 0ms;
+  --scale-press: 1;
+  --scale-emphasis: 1;
+  --magnetic-max: 0px;
+  --slide-distance: 0px;
+}
+
+[data-reduced-motion="true"] .magnetic-cta,
+[data-reduced-motion="true"] .magnetic-cta:active {
+  transform: none;
+}
+
+[data-reduced-motion="true"] .mouse-spotlight::before {
+  display: none;
+}
+
+/* Windows High Contrast / Forced Colors safety */
+@media (forced-colors: active) {
+  .mouse-spotlight::before {
+    display: none;
+  }
+}

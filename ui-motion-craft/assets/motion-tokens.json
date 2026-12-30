@@ -1,0 +1,415 @@
+{
+  "$description": "UI Motion Craft ('Fast, Quiet, Physical') canonical motion tokens in W3C Design Tokens Community Group (DTCG) format. Maps 1:1 with assets/motion-tokens.css, references/01-physics-and-ux-laws.md, and references/02-micro-interaction-patterns.md.",
+  "duration": {
+    "$description": "Interaction timing budget calibrated to keep standard UI transitions crisp (100ms-300ms), high-frequency tools near-instant (0ms-100ms), and Doherty Threshold visual acknowledgment strictly under 400ms.",
+    "instant": {
+      "$value": "0ms",
+      "$type": "duration",
+      "$description": "Immediate zero-latency state switch for ultra-high-frequency power tools (command palettes like Cmd+K, keyboard navigation, typing filters) and reduced-motion snaps.",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssVar": "--duration-instant",
+          "ms": 0,
+          "frequencyTier": "ultra-high"
+        }
+      }
+    },
+    "press": {
+      "$value": "100ms",
+      "$type": "duration",
+      "$description": "Tactile button press dip and immediate touch/pointer confirmation. Fast enough to feel physical under the finger without delaying action.",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssVar": "--duration-press",
+          "ms": 100,
+          "frequencyTier": "high"
+        }
+      }
+    },
+    "fast": {
+      "$value": "150ms",
+      "$type": "duration",
+      "$description": "Micro state changes, tooltips, icon toggles/morphs, spotlight opacity fades, and brisk exit transitions (exits run 20%-30% faster than entrances).",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssVar": "--duration-fast",
+          "ms": 150,
+          "frequencyTier": "high"
+        }
+      }
+    },
+    "normal": {
+      "$value": "220ms",
+      "$type": "duration",
+      "$description": "Standard UI spatial transitions: dropdowns, sliding tab indicators, bottom sheets, expanding cards, directional step slides, and FLIP list sorting.",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssVar": "--duration-normal",
+          "ms": 220,
+          "frequencyTier": "medium"
+        }
+      }
+    },
+    "emphasis": {
+      "$value": "300ms",
+      "$type": "duration",
+      "$description": "Hard ceiling for standard interactive UI transitions. Reserved for Peak-End celebratory checkmarks, major shared-element spatial transitions, and low-frequency milestones.",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssVar": "--duration-emphasis",
+          "ms": 300,
+          "frequencyTier": "low",
+          "isStandardUiBudgetCeiling": true
+        }
+      }
+    },
+    "undo": {
+      "$value": "6000ms",
+      "$type": "duration",
+      "$description": "Reversible delete undo window (5s-6s accessibility sweet spot) before committing soft-deleted items. Functional timer window — NOT a visual transition duration; MUST remain 6000ms under prefers-reduced-motion.",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssVar": "--duration-undo",
+          "ms": 6000,
+          "isTimerWindow": true,
+          "exemptFromTransitionBudget": true,
+          "preserveUnderReducedMotion": true
+        }
+      }
+    }
+  },
+  "easing": {
+    "$description": "Physical acceleration and deceleration curves obeying Slow In, Slow Out. Never use linear easing for interactive UI transitions (reserve linear strictly for continuous loaders, scrubbers, or 1:1 gesture tracking).",
+    "out": {
+      "$value": [0.22, 1, 0.36, 1],
+      "$type": "cubicBezier",
+      "$description": "Primary entering and settling curve: rapid, responsive departure followed by calm, friction-like deceleration into place.",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssVar": "--ease-out",
+          "cssValue": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "role": "enter-and-settle"
+        }
+      }
+    },
+    "inOut": {
+      "$value": [0.45, 0, 0.55, 1],
+      "$type": "cubicBezier",
+      "$description": "Symmetric smooth curve for elements already visible on screen that morph shape, shift position, or swap states.",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssVar": "--ease-in-out",
+          "cssValue": "cubic-bezier(0.45, 0, 0.55, 1)",
+          "role": "on-screen-morph"
+        }
+      }
+    },
+    "spring": {
+      "$value": [0.34, 1.56, 0.64, 1],
+      "$type": "cubicBezier",
+      "$description": "CSS tactile overshoot approximation for button release and elastic recovery. Prefer real velocity-preserving physics springs (spring.snappy/gentle/bouncy) in JS, Flutter, React Native, SwiftUI, and Compose.",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssVar": "--ease-spring",
+          "cssValue": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+          "role": "css-spring-approximation"
+        }
+      }
+    },
+    "overshoot": {
+      "$value": [0.175, 0.885, 0.32, 1.275],
+      "$type": "cubicBezier",
+      "$description": "Exaggerated emphasis curve for celebratory Peak-End moments, favorite pops, and milestone checkmarks.",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssVar": "--ease-overshoot",
+          "cssValue": "cubic-bezier(0.175, 0.885, 0.32, 1.275)",
+          "role": "exaggeration-and-peak-end"
+        }
+      }
+    },
+    "snappy": {
+      "$value": [0.2, 0, 0, 1],
+      "$type": "cubicBezier",
+      "$description": "Crisp, high-frequency UI response curve with near-instant initial impulse and zero wobble (press states, quick toggles, frequent filters).",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssVar": "--ease-snappy",
+          "cssValue": "cubic-bezier(0.2, 0, 0, 1)",
+          "role": "crisp-high-frequency"
+        }
+      }
+    }
+  },
+  "spring": {
+    "$description": "Real mass-spring-damper physics presets for interruptible, velocity-preserving UI motion across Framer Motion (motion/react), Flutter SpringDescription, React Native Reanimated, SwiftUI, and Jetpack Compose.",
+    "snappy": {
+      "$value": {
+        "stiffness": 500,
+        "damping": 35,
+        "mass": 0.8
+      },
+      "$type": "spring",
+      "$description": "Crisp, high-responsiveness spring for button press release, sliding tab indicator, interruptible toggles, and drag drop settle.",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssFallbackEasing": "--ease-snappy",
+          "cssFallbackDuration": "--duration-fast",
+          "dampingRatio": 0.875,
+          "naturalPeriodMs": 251,
+          "swiftui": {
+            "response": 0.25,
+            "dampingFraction": 0.88
+          },
+          "compose": {
+            "stiffness": 500,
+            "dampingRatio": 0.88
+          }
+        }
+      }
+    },
+    "gentle": {
+      "$value": {
+        "stiffness": 300,
+        "damping": 30,
+        "mass": 1.0
+      },
+      "$type": "spring",
+      "$description": "Composed, smooth spatial spring for expanding cards, FLIP animated sorting, bottom sheets, and exact-slot animated undo restoration.",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssFallbackEasing": "--ease-out",
+          "cssFallbackDuration": "--duration-normal",
+          "dampingRatio": 0.866,
+          "naturalPeriodMs": 363,
+          "swiftui": {
+            "response": 0.36,
+            "dampingFraction": 0.87
+          },
+          "compose": {
+            "stiffness": 300,
+            "dampingRatio": 0.87
+          }
+        }
+      }
+    },
+    "bouncy": {
+      "$value": {
+        "stiffness": 420,
+        "damping": 22,
+        "mass": 0.9
+      },
+      "$type": "spring",
+      "$description": "Lively underdamped spring for rubber-banding boundary recovery, Peak-End celebration checkmarks, and intentional exaggeration pops.",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssFallbackEasing": "--ease-overshoot",
+          "cssFallbackDuration": "--duration-emphasis",
+          "dampingRatio": 0.566,
+          "naturalPeriodMs": 291,
+          "swiftui": {
+            "response": 0.29,
+            "dampingFraction": 0.57
+          },
+          "compose": {
+            "stiffness": 420,
+            "dampingRatio": 0.57
+          }
+        }
+      }
+    }
+  },
+  "choreography": {
+    "$description": "Sequencing and timing constraints that keep multi-element cascades brisk, physical, and bounded.",
+    "staggerStep": {
+      "$value": "35ms",
+      "$type": "duration",
+      "$description": "Default incremental delay between sequential sibling entrances (25ms-45ms recommended band).",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssVar": "--stagger-step",
+          "ms": 35,
+          "recommendedRangeMs": [25, 45]
+        }
+      }
+    },
+    "staggerMax": {
+      "$value": "240ms",
+      "$type": "duration",
+      "$description": "Hard ceiling on cumulative stagger delay across any list or grid so long collections never feel sluggish: delay = min(index * 35ms, 240ms).",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssVar": "--stagger-max",
+          "ms": 240
+        }
+      }
+    },
+    "followThroughDelay": {
+      "$value": "40ms",
+      "$type": "duration",
+      "$description": "Secondary inner element settle offset (30ms-60ms band) after a parent container finishes its primary motion.",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssVar": "--follow-through-delay",
+          "ms": 40,
+          "recommendedRangeMs": [30, 60]
+        }
+      }
+    },
+    "anticipationDuration": {
+      "$value": "50ms",
+      "$type": "duration",
+      "$description": "Subtle pre-launch micro-recoil duration (40ms-60ms band) prior to directional launch actions.",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssVar": "--anticipation-duration",
+          "ms": 50,
+          "recommendedRangeMs": [40, 60]
+        }
+      }
+    }
+  },
+  "scale": {
+    "$description": "Calibrated GPU-composited scale factors for tactile press feedback and intentional emphasis.",
+    "press": {
+      "$value": 0.97,
+      "$type": "number",
+      "$description": "Tactile active/press scale dip (3% compression) giving buttons unmistakable physical weight without shrinking legibility.",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssVar": "--scale-press"
+        }
+      }
+    },
+    "emphasis": {
+      "$value": 1.2,
+      "$type": "number",
+      "$description": "Exaggeration peak scale (20% expansion) paired with semantic color for decisive feedback icons (favorite, saved, completion checkmark).",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssVar": "--scale-emphasis"
+        }
+      }
+    }
+  },
+  "distance": {
+    "$description": "Spatial displacement ceilings preserving layout stability and preventing pointer fatigue.",
+    "magneticMax": {
+      "$value": "6px",
+      "$type": "dimension",
+      "$description": "Hard maximum cursor pull displacement for desktop fine-pointer Magnetic Buttons (main hero CTA only).",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "cssVar": "--magnetic-max",
+          "px": 6,
+          "pointerGuard": "(hover: hover) and (pointer: fine)"
+        }
+      }
+    },
+    "anticipationRecoil": {
+      "$value": "3px",
+      "$type": "dimension",
+      "$description": "Subtle opposite-direction pre-launch travel (2px-4px band) for Anticipation micro-recoil.",
+      "$extensions": {
+        "com.ui-motion-craft": {
+          "px": 3,
+          "recommendedRangePx": [2, 4]
+        }
+      }
+    }
+  },
+  "budget": {
+    "$description": "Ergonomic and frame-rate performance guardrails governing all motion patterns.",
+    "dohertyThreshold": {
+      "$value": "400ms",
+      "$type": "duration",
+      "$description": "Maximum latency for initial visual system acknowledgment (press feedback, optimistic state, or skeleton) to preserve cognitive flow."
+    },
+    "uiTransitionMax": {
+      "$value": "300ms",
+      "$type": "duration",
+      "$description": "Hard ceiling for standard interactive UI transitions; values 301ms-500ms trigger warnings and >500ms fail motion audits."
+    },
+    "frameBudget60Hz": {
+      "$value": "16.67ms",
+      "$type": "duration",
+      "$description": "Per-frame budget at 60fps; animate only compositor-safe properties (transform, opacity, clip-path)."
+    },
+    "frameBudget120Hz": {
+      "$value": "8.33ms",
+      "$type": "duration",
+      "$description": "Per-frame budget on 120Hz ProMotion / high-refresh displays."
+    }
+  },
+  "reducedMotion": {
+    "$description": "Overrides applied when prefers-reduced-motion: reduce (or native OS reduced-motion setting) is active. Removes vestibular spatial travel and spring bounce while preserving semantic state clarity and the full 6000ms undo window.",
+    "duration": {
+      "instant": {
+        "$value": "0ms",
+        "$type": "duration",
+        "$description": "Unchanged instant state switch."
+      },
+      "press": {
+        "$value": "0ms",
+        "$type": "duration",
+        "$description": "Replaces press scale dip with immediate color/contrast active feedback."
+      },
+      "fast": {
+        "$value": "0ms",
+        "$type": "duration",
+        "$description": "Instant toggle/state feedback without spatial displacement."
+      },
+      "normal": {
+        "$value": "0ms",
+        "$type": "duration",
+        "$description": "Instant panel/tab/card state change without sliding or zooming."
+      },
+      "emphasis": {
+        "$value": "0ms",
+        "$type": "duration",
+        "$description": "Immediate completion badge/checkmark display without celebratory bounce."
+      },
+      "fadeFallback": {
+        "$value": "120ms",
+        "$type": "duration",
+        "$description": "Optional gentle opacity-only crossfade (zero translation/scale) when instant popping causes disorientation."
+      },
+      "undo": {
+        "$value": "6000ms",
+        "$type": "duration",
+        "$description": "CRITICAL: Never collapse the undo timer under reduced motion; users still require the full 6s window to reverse accidental deletion."
+      }
+    },
+    "choreography": {
+      "staggerStep": {
+        "$value": "0ms",
+        "$type": "duration",
+        "$description": "Eliminates cascading delays under reduced motion."
+      },
+      "staggerMax": {
+        "$value": "0ms",
+        "$type": "duration",
+        "$description": "Eliminates cumulative stagger wait under reduced motion."
+      }
+    },
+    "scale": {
+      "press": {
+        "$value": 1,
+        "$type": "number",
+        "$description": "Disables scale compression on press under reduced motion."
+      },
+      "emphasis": {
+        "$value": 1,
+        "$type": "number",
+        "$description": "Disables zoom exaggeration under reduced motion; rely on semantic color and icon shape."
+      }
+    },
+    "distance": {
+      "magneticMax": {
+        "$value": "0px",
+        "$type": "dimension",
+        "$description": "Disables magnetic cursor pull completely under reduced motion."
+      }
+    }
+  }
+}

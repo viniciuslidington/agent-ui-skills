@@ -1,0 +1,480 @@
+/* ==========================================================================
+   UI/UX Polish — Canonical Design Tokens & Utility Primitives
+   6-Pass Visual Elevation System (Web, PWA & Responsive Apps)
+   Sync 1:1 with assets/design-tokens.json, references/01-structure-foundation.md,
+   and references/02-depth-atmosphere.md.
+
+   Recommended <head> pairing:
+     <meta name="color-scheme" content="light dark">
+     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* ------------------------------------------------------------------------
+     Pass 2: 8-Point Spatial Grid (4px micro half-step only)
+     ------------------------------------------------------------------------ */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ------------------------------------------------------------------------
+     Pass 2: Concentric Corner Radii (R_outer = R_inner + padding)
+     ------------------------------------------------------------------------ */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 9999px;
+
+  /* ------------------------------------------------------------------------
+     Pass 2: Touch Targets & Dynamic Mobile / PWA Safe-Area Insets
+     ------------------------------------------------------------------------ */
+  --touch-target-min: 44px;
+  --touch-target-android: 48px;
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+
+  /* ------------------------------------------------------------------------
+     Pass 3: Constrained 4-Level Type Scale (Max 4 semantic font sizes)
+     ------------------------------------------------------------------------ */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+
+  --text-display: clamp(2.25rem, 4vw + 1rem, 3rem);
+  --text-heading: clamp(1.125rem, 1vw + 0.9rem, 1.375rem);
+  --text-body: 1rem;
+  --text-caption: 0.75rem;
+
+  --weight-display: 700;
+  --weight-heading: 600;
+  --weight-body: 400;
+  --weight-body-medium: 500;
+  --weight-caption: 500;
+
+  --leading-display: 1.08;
+  --leading-heading: 1.25;
+  --leading-body: 1.5;
+  --leading-caption: 1.3;
+
+  --tracking-display: -0.025em;
+  --tracking-heading: -0.01em;
+  --tracking-body: 0;
+  --tracking-caption: 0.01em;
+  --tracking-caption-upper: 0.04em;
+
+  --measure-prose: 65ch;
+
+  /* ------------------------------------------------------------------------
+     Pass 1: Surface, Ink & Signal Semantic Tokens — Light Mode Default
+     (All text/signal tokens verified >= 5.0:1 WCAG AA on canvas & elevated)
+     ------------------------------------------------------------------------ */
+  --surface-canvas: #f4f7fb;
+  --surface-elevated: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #59677b;
+  --accent-primary: #0b63ce;
+  --status-positive: #0d7a4e;
+  --status-warning: #9a5806;
+  --status-critical: #c42836;
+
+  /* ------------------------------------------------------------------------
+     Pass 5: Layered Glass & Elevation Tokens — Light Mode Default
+     ------------------------------------------------------------------------ */
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.86);
+  --glass-bg-fallback: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(255, 255, 255, 0.35);
+  --glass-border-solid: rgba(15, 23, 42, 0.18);
+  --glass-specular: rgba(255, 255, 255, 0.75);
+  --glass-blur: 16px;
+  --glass-saturate: 140%;
+  --glass-shadow: 0 12px 32px -8px rgba(15, 35, 66, 0.12),
+    0 2px 8px -2px rgba(15, 35, 66, 0.06);
+
+  /* ------------------------------------------------------------------------
+     Pass 4 & Pass 6: Ambient Light & Multi-Stop Scrims — Light Mode Default
+     (Ambient washes calibrated strictly within 6%-15% opacity envelope)
+     ------------------------------------------------------------------------ */
+  --ambient-primary: rgba(14, 116, 214, 0.11);
+  --ambient-secondary: rgba(56, 189, 248, 0.08);
+  --ambient-scrim-top: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.42) 0%,
+    rgba(15, 23, 42, 0.18) 45%,
+    rgba(15, 23, 42, 0) 100%
+  );
+  --ambient-scrim-bottom: linear-gradient(
+    180deg,
+    rgba(244, 247, 251, 0) 0%,
+    rgba(244, 247, 251, 0.35) 38%,
+    rgba(244, 247, 251, 0.82) 74%,
+    rgba(244, 247, 251, 1) 100%
+  );
+
+  /* Progressive enhancement hook for perceptual oklab gradient interpolation */
+  --gradient-space: ;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --gradient-space: in oklab;
+  }
+}
+
+/* ==========================================================================
+   Dark Mode — Automatic OS Preference (unless explicitly locked to light)
+   Uses :where(...) to keep specificity equal to [data-theme="..."] overrides.
+   ========================================================================== */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    --surface-canvas: #0b101b;
+    --surface-elevated: #141b29;
+    --text-primary: #f1f5f9;
+    --text-secondary: #b6c2d4;
+    --text-muted: #8b9bb4;
+    --accent-primary: #4da3ff;
+    --status-positive: #34d399;
+    --status-warning: #fbbf24;
+    --status-critical: #f87171;
+
+    --glass-bg: rgba(20, 24, 34, 0.62);
+    --glass-bg-elevated: rgba(26, 33, 48, 0.78);
+    --glass-bg-fallback: rgba(20, 27, 41, 0.92);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-border-solid: rgba(255, 255, 255, 0.24);
+    --glass-specular: rgba(255, 255, 255, 0.22);
+    --glass-shadow: 0 18px 42px -10px rgba(3, 8, 20, 0.58),
+      0 4px 12px -2px rgba(3, 8, 20, 0.36);
+
+    --ambient-primary: rgba(56, 152, 255, 0.14);
+    --ambient-secondary: rgba(20, 184, 166, 0.08);
+    --ambient-scrim-top: linear-gradient(
+      180deg,
+      rgba(6, 10, 18, 0.62) 0%,
+      rgba(6, 10, 18, 0.26) 48%,
+      rgba(6, 10, 18, 0) 100%
+    );
+    --ambient-scrim-bottom: linear-gradient(
+      180deg,
+      rgba(11, 16, 27, 0) 0%,
+      rgba(11, 16, 27, 0.42) 38%,
+      rgba(11, 16, 27, 0.86) 74%,
+      rgba(11, 16, 27, 1) 100%
+    );
+  }
+}
+
+/* Explicit Light Mode override (root or nested subtree inside dark mode) */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --surface-canvas: #f4f7fb;
+  --surface-elevated: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #59677b;
+  --accent-primary: #0b63ce;
+  --status-positive: #0d7a4e;
+  --status-warning: #9a5806;
+  --status-critical: #c42836;
+
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.86);
+  --glass-bg-fallback: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(255, 255, 255, 0.35);
+  --glass-border-solid: rgba(15, 23, 42, 0.18);
+  --glass-specular: rgba(255, 255, 255, 0.75);
+  --glass-shadow: 0 12px 32px -8px rgba(15, 35, 66, 0.12),
+    0 2px 8px -2px rgba(15, 35, 66, 0.06);
+
+  --ambient-primary: rgba(14, 116, 214, 0.11);
+  --ambient-secondary: rgba(56, 189, 248, 0.08);
+  --ambient-scrim-top: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.42) 0%,
+    rgba(15, 23, 42, 0.18) 45%,
+    rgba(15, 23, 42, 0) 100%
+  );
+  --ambient-scrim-bottom: linear-gradient(
+    180deg,
+    rgba(244, 247, 251, 0) 0%,
+    rgba(244, 247, 251, 0.35) 38%,
+    rgba(244, 247, 251, 0.82) 74%,
+    rgba(244, 247, 251, 1) 100%
+  );
+}
+
+/* Explicit Dark Mode override (root or nested subtree inside light mode) */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --surface-canvas: #0b101b;
+  --surface-elevated: #141b29;
+  --text-primary: #f1f5f9;
+  --text-secondary: #b6c2d4;
+  --text-muted: #8b9bb4;
+  --accent-primary: #4da3ff;
+  --status-positive: #34d399;
+  --status-warning: #fbbf24;
+  --status-critical: #f87171;
+
+  --glass-bg: rgba(20, 24, 34, 0.62);
+  --glass-bg-elevated: rgba(26, 33, 48, 0.78);
+  --glass-bg-fallback: rgba(20, 27, 41, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-border-solid: rgba(255, 255, 255, 0.24);
+  --glass-specular: rgba(255, 255, 255, 0.22);
+  --glass-shadow: 0 18px 42px -10px rgba(3, 8, 20, 0.58),
+    0 4px 12px -2px rgba(3, 8, 20, 0.36);
+
+  --ambient-primary: rgba(56, 152, 255, 0.14);
+  --ambient-secondary: rgba(20, 184, 166, 0.08);
+  --ambient-scrim-top: linear-gradient(
+    180deg,
+    rgba(6, 10, 18, 0.62) 0%,
+    rgba(6, 10, 18, 0.26) 48%,
+    rgba(6, 10, 18, 0) 100%
+  );
+  --ambient-scrim-bottom: linear-gradient(
+    180deg,
+    rgba(11, 16, 27, 0) 0%,
+    rgba(11, 16, 27, 0.42) 38%,
+    rgba(11, 16, 27, 0.86) 74%,
+    rgba(11, 16, 27, 1) 100%
+  );
+}
+
+/* ==========================================================================
+   Accessibility & Capability Fallbacks
+   ========================================================================== */
+
+/* Reduced transparency: opaque elevated surfaces + crisp non-translucent borders */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme="light"],
+  [data-theme="dark"] {
+    --glass-bg: var(--surface-elevated);
+    --glass-bg-elevated: var(--surface-elevated);
+    --glass-border: var(--glass-border-solid);
+    --glass-blur: 0px;
+    --glass-saturate: 100%;
+  }
+}
+
+/* Fallback when backdrop-filter is unsupported */
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  :root,
+  [data-theme="light"],
+  [data-theme="dark"] {
+    --glass-bg: var(--glass-bg-fallback);
+    --glass-bg-elevated: var(--surface-elevated);
+    --glass-border: var(--glass-border-solid);
+  }
+}
+
+/* Reduced motion: disable non-essential transitions and animations */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   Pass 3: Constrained 4-Level Type Scale Utilities
+   ========================================================================== */
+
+.type-display {
+  font-family: var(--font-sans);
+  font-size: var(--text-display);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.type-heading {
+  font-family: var(--font-sans);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.type-body {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-body);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
+  color: var(--text-secondary);
+  max-inline-size: var(--measure-prose);
+  text-wrap: pretty;
+}
+
+.type-caption {
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-caption);
+  line-height: var(--leading-caption);
+  letter-spacing: var(--tracking-caption);
+  color: var(--text-muted);
+}
+
+.type-caption--uppercase {
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caption-upper);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* ==========================================================================
+   Pass 2: Touch-Target & Safe-Area Helpers
+   ========================================================================== */
+
+.touch-target {
+  min-inline-size: var(--touch-target-min);
+  min-block-size: var(--touch-target-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.safe-area-top {
+  padding-block-start: calc(var(--space-2) + var(--safe-area-top));
+}
+
+.safe-area-bottom {
+  padding-block-end: calc(var(--space-4) + var(--safe-area-bottom));
+}
+
+/* ==========================================================================
+   Pass 5: Layered Glass & Elevation Surface Utilities
+   Rule: Never nest .glass-surface inside another .glass-surface.
+   ========================================================================== */
+
+.glass-surface {
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur))
+    saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-specular), var(--glass-shadow);
+  isolation: isolate;
+}
+
+.glass-surface--elevated {
+  background-color: var(--glass-bg-elevated);
+}
+
+/* ==========================================================================
+   Pass 6: Palette-Derived Ambient Light Canvas
+   ========================================================================== */
+
+.ambient-canvas {
+  background-color: var(--surface-canvas);
+  background-image: radial-gradient(
+      ellipse 80% 50% at 50% -10% var(--gradient-space),
+      var(--ambient-primary) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 55% 45% at 88% 12% var(--gradient-space),
+      var(--ambient-secondary) 0%,
+      transparent 70%
+    );
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Pass 4: Full-Bleed Hero & Utility Tonal Header Band
+   ========================================================================== */
+
+.full-bleed-hero {
+  position: relative;
+  inline-size: 100%;
+  min-block-size: clamp(256px, 44svh, 464px);
+  padding-block-start: calc(var(--space-4) + var(--safe-area-top));
+  padding-inline: max(var(--space-4), var(--safe-area-left))
+    max(var(--space-4), var(--safe-area-right));
+  isolation: isolate;
+  overflow: clip;
+}
+
+.full-bleed-hero__scrim-top {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: clamp(96px, 28%, 160px);
+  background: var(--ambient-scrim-top);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.full-bleed-hero__scrim-bottom {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  block-size: clamp(112px, 42%, 224px);
+  background: var(--ambient-scrim-bottom);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Utility / SaaS / Fintech full-bleed tonal architectural header adaptation */
+.full-bleed-hero--tonal {
+  min-block-size: auto;
+  padding-block-end: var(--space-8);
+  background-color: var(--surface-canvas);
+  background-image: linear-gradient(
+      180deg var(--gradient-space),
+      var(--ambient-primary) 0%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 70% 90% at 85% 0% var(--gradient-space),
+      var(--ambient-secondary) 0%,
+      transparent 75%
+    );
+}
+
+/* Windows High Contrast / Forced Colors safety */
+@media (forced-colors: active) {
+  .glass-surface,
+  .glass-surface--elevated {
+    background-color: Canvas;
+    color: CanvasText;
+    border: 1px solid ButtonBorder;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .ambient-canvas,
+  .full-bleed-hero--tonal {
+    background-image: none;
+  }
+}
