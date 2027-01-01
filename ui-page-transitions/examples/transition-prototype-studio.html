@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1017" />
+  <title>UI Page Transitions — Interactive 3-Option Prototype Studio</title>
+  <style>
+    /* =====================================================================
+       UI Page Transitions — Offline 10-Transition Prototype Studio
+       Compositor-safe · Reduced-motion safe · Zero external dependencies
+       ===================================================================== */
+    :root {
+      --bg: #0b0e14;
+      --surface: #131823;
+      --surface-elevated: #192030;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #f3f6fb;
+      --text-muted: #98a4b8;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --positive: #22c55e;
+
+      --pt-duration-fast: 480ms;
+      --pt-duration-balanced: 680ms;
+      --pt-duration-editorial: 860ms;
+      --pt-duration-cover: 340ms;
+      --pt-duration-hold: 80ms;
+      --pt-duration-reveal: 360ms;
+      --pt-duration-reduced: 120ms;
+      --pt-ease-expo-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+      --pt-ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+      --pt-ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+      --pt-z-index: 40;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(99, 102, 241, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.10), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .studio-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 24px 64px;
+    }
+
+    /* Header */
+    .studio-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a5b4fc;
+      margin: 0 0 6px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.75rem, 2.6vw + 0.8rem, 2.5rem);
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--text-muted);
+      max-width: 64ch;
+      font-size: 15px;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 4px;
+    }
+
+    .pill-btn, .action-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      border-radius: 9999px;
+      padding: 8px 14px;
+      min-height: 40px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 150ms ease-out, border-color 150ms ease-out, transform 100ms ease-out;
+    }
+
+    .pill-btn:hover, .action-btn:hover {
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .pill-btn:active, .action-btn:active {
+      transform: scale(0.97);
+    }
+
+    .pill-btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .action-btn.primary {
+      background: linear-gradient(180deg, #7477f7 0%, #585be8 100%);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 20px rgba(99, 102, 241, 0.28);
+    }
+
+    .action-btn.selected-state {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #86efac;
+    }
+
+    /* Batch Bar */
+    .batch-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .batch-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .batch-badge {
+      background: var(--accent-soft);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 9999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .batch-hint {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* 3-Card Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+    }
+
+    .transition-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: border-color 180ms ease-out;
+    }
+
+    .transition-card.is-selected {
+      border-color: rgba(34, 197, 94, 0.65);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-num {
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 700;
+      color: #a5b4fc;
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 2px 7px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .family-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 3px 9px;
+      white-space: nowrap;
+    }
+
+    .rationale {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      min-height: 38px;
+    }
+
+    /* Mini Browser Mockup */
+    .browser-frame {
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      background: #0f1116;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .browser-chrome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #1a1e29;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      gap: 8px;
+    }
+
+    .traffic-lights {
+      display: flex;
+      gap: 6px;
+    }
+
+    .traffic-lights span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .tl-red { background: #ef4444; }
+    .tl-yellow { background: #f59e0b; }
+    .tl-green { background: #22c55e; }
+
+    .url-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 3px 10px;
+      border-radius: 9999px;
+    }
+
+    .stage-viewport {
+      position: relative;
+      height: 236px;
+      overflow: hidden;
+      isolation: isolate;
+      contain: layout paint style;
+    }
+
+    .stage-viewport.is-large {
+      height: min(62dvh, 460px);
+    }
+
+    /* Mock Site Pages Inside Viewport */
+    .mock-page {
+      position: absolute;
+      inset: 0;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform var(--pt-duration-fast) var(--pt-ease-expo-in-out), opacity var(--pt-duration-fast) var(--pt-ease-soft);
+    }
+
+    .mock-page[data-page-tone="dark"] {
+      background: var(--site-dark-bg, #10131a);
+      color: var(--site-dark-fg, #f8fafc);
+    }
+
+    .mock-page[data-page-tone="light"] {
+      background: var(--site-light-bg, #f7f6f2);
+      color: var(--site-light-fg, #111318);
+    }
+
+    .mock-page[data-page-tone="accent"] {
+      background: var(--site-accent-bg, #1a1f36);
+      color: #f8fafc;
+    }
+
+    .mock-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 2;
+    }
+
+    .mock-brand {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .mock-links {
+      display: flex;
+      gap: 6px;
+    }
+
+    .route-link {
+      appearance: none;
+      border: 1px solid currentColor;
+      opacity: 0.72;
+      background: transparent;
+      color: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      cursor: pointer;
+    }
+
+    .route-link.active, .route-link:hover {
+      opacity: 1;
+      background: rgba(128, 128, 128, 0.18);
+    }
+
+    .mock-hero {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mock-kicker {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+
+    .mock-headline {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      max-width: 18ch;
+      transform-origin: left bottom;
+    }
+
+    .stage-viewport.is-large .mock-headline {
+      font-size: 38px;
+    }
+
+    .mock-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      opacity: 0.76;
+      border-top: 1px solid currentColor;
+      padding-top: 8px;
+      z-index: 2;
+    }
+
+    .mock-artwork {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.42;
+    }
+
+    /* =====================================================================
+       OVERLAY & ANIMATION PRIMITIVES FOR ALL 10 TRANSITIONS
+       (Compositor-only: transform, opacity, clip-path)
+       ===================================================================== */
+    .pt-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: var(--pt-z-index);
+      pointer-events: none;
+      visibility: hidden;
+      overflow: hidden;
+      contain: layout paint style;
+    }
+
+    .pt-overlay[data-state="covering"],
+    .pt-overlay[data-state="holding"],
+    .pt-overlay[data-state="revealing"] {
+      visibility: visible;
+    }
+
+    /* 1. Curved Wipe */
+    .pt-curved-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -18%;
+      height: 136%;
+      display: flex;
+      flex-direction: column;
+      transform: translate3d(0, 100%, 0);
+      will-change: transform;
+    }
+
+    .pt-curved-cap {
+      width: 100%;
+      height: 18%;
+      display: block;
+      flex: none;
+    }
+
+    .pt-curved-body {
+      flex: 1;
+      background: var(--pt-curtain, #111318);
+      display: grid;
+      place-items: center;
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    /* 2. Torn Paper */
+    .pt-torn-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -14%;
+      height: 128%;
+      display: flex;
+      flex-direction: column;
+      transform: translate3d(0, 100%, 0);
+      will-change: transform;
+    }
+
+    .pt-torn-edge {
+      width: 100%;
+      height: 12%;
+      display: block;
+      flex: none;
+    }
+
+    .pt-torn-body {
+      flex: 1;
+      background: #181715;
+    }
+
+    /* 3. Block Wipe */
+    .pt-blocks {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .pt-block {
+      background: var(--pt-block-color, #ffffff);
+      transform: scaleY(0);
+      transform-origin: bottom;
+      will-change: transform;
+    }
+
+    /* 4. Gradient Melt */
+    .pt-melt-wrap {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      background: #0d1016;
+      will-change: opacity;
+    }
+
+    .pt-melt-blob {
+      position: absolute;
+      width: 85%;
+      height: 85%;
+      border-radius: 50%;
+      transform: scale(0.35);
+      will-change: transform, opacity;
+    }
+
+    .pt-melt-blob.b1 {
+      left: -18%;
+      top: -12%;
+      background: radial-gradient(circle, rgba(249, 115, 22, 0.92) 0%, rgba(249, 115, 22, 0) 68%);
+    }
+
+    .pt-melt-blob.b2 {
+      right: -16%;
+      bottom: -16%;
+      background: radial-gradient(circle, rgba(45, 212, 191, 0.9) 0%, rgba(45, 212, 191, 0) 68%);
+    }
+
+    .pt-melt-blob.b3 {
+      left: 16%;
+      top: 12%;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.85) 0%, rgba(99, 102, 241, 0) 70%);
+    }
+
+    /* 5. Label Curtain */
+    .pt-label-sheet {
+      position: absolute;
+      inset: 0;
+      background: var(--pt-label-bg, #d8d9f8);
+      color: #141624;
+      display: grid;
+      place-items: center;
+      transform: translate3d(0, 100%, 0);
+      will-change: transform;
+    }
+
+    .pt-label-mask {
+      overflow: hidden;
+      padding: 4px 12px;
+    }
+
+    .pt-label-text {
+      display: inline-block;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      transform: translate3d(0, 115%, 0);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    /* 6. Panel Slide */
+    .pt-panel-sheet {
+      position: absolute;
+      inset: 0;
+      background: var(--pt-panel-bg, #f7f6f2);
+      transform: translate3d(0, 100%, 0);
+      box-shadow: 0 -16px 36px rgba(0, 0, 0, 0.28);
+      will-change: transform;
+    }
+
+    /* 7. Image Slide Portal */
+    .pt-portal-frame {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(18% 24% 18% 24% round 12px);
+      transform: translate3d(26%, 0, 0);
+      opacity: 0;
+      background:
+        radial-gradient(circle at 72% 30%, rgba(56, 189, 248, 0.45), transparent 52%),
+        linear-gradient(145deg, #1d3557 0%, #0f172a 100%);
+      will-change: transform, clip-path, opacity;
+    }
+
+    /* 9. Soft Wipe */
+    .pt-soft-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -35%;
+      height: 170%;
+      background: linear-gradient(
+        180deg,
+        rgba(232, 244, 255, 0) 0%,
+        rgba(232, 244, 255, 0.92) 28%,
+        rgba(245, 249, 255, 0.98) 52%,
+        rgba(232, 244, 255, 0.92) 72%,
+        rgba(232, 244, 255, 0) 100%
+      );
+      transform: translate3d(0, 88%, 0);
+      will-change: transform;
+    }
+
+    /* Reduced-Motion Fallback Crossfade */
+    .pt-reduced-flash {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.28);
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Selection Banner */
+    .selection-banner {
+      margin-top: 28px;
+      background: var(--surface-elevated);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .selection-banner h2 {
+      margin: 0 0 4px;
+      font-size: 16px;
+    }
+
+    .selection-banner p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Modal Stage Preview */
+    dialog.stage-modal {
+      width: min(920px, 94vw);
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6);
+    }
+
+    dialog.stage-modal::backdrop {
+      background: rgba(5, 8, 15, 0.78);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-inner {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Native Reduced Motion Respect */
+    @media (prefers-reduced-motion: reduce) {
+      .pill-btn, .action-btn, .mock-page {
+        transition-duration: 120ms !important;
+      }
+    }
+
+    [data-pt-focus-target]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Off-screen SVG displacement filter used transiently ONLY for #10 Liquid Type -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="pt-liquid-filter" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence id="pt-liquid-turb" type="fractalNoise" baseFrequency="0.012 0.08" numOctaves="1" seed="3" result="noise" />
+        <feDisplacementMap id="pt-liquid-disp" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <main class="studio-shell">
+    <header class="studio-header">
+      <div>
+        <p class="eyebrow">ui-page-transitions · Interactive Prototype Engine</p>
+        <h1 tabindex="-1" data-pt-focus-target>3-Option Page Transition Chooser</h1>
+        <p class="subtitle">
+          Select a site archetype below to see the <strong>Top 3 recommended transitions</strong> from distinct visual families, preview each live across routes, or click <strong>Generate +3 More Types</strong> to explore all 10 transitions.
+        </p>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="Prototype Controls">
+      <div class="control-group" role="group" aria-label="Site Archetype">
+        <span class="control-label">Site Type</span>
+        <button class="pill-btn" data-archetype="portfolio" aria-pressed="true">Creative Portfolio</button>
+        <button class="pill-btn" data-archetype="editorial" aria-pressed="false">Editorial Craft</button>
+        <button class="pill-btn" data-archetype="saas" aria-pressed="false">SaaS / AI Studio</button>
+        <button class="pill-btn" data-archetype="architecture" aria-pressed="false">Architecture / Photo</button>
+        <button class="pill-btn" data-archetype="studio" aria-pressed="false">Brutalist Grid</button>
+      </div>
+
+      <div class="control-group" role="group" aria-label="Playback Options">
+        <span class="control-label">Speed</span>
+        <button class="pill-btn" data-speed="0.8" aria-pressed="false">Snappy</button>
+        <button class="pill-btn" data-speed="1" aria-pressed="true">Balanced</button>
+        <button class="pill-btn" data-speed="1.2" aria-pressed="false">Editorial</button>
+        <button class="pill-btn" id="reducedMotionBtn" aria-pressed="false">Reduced Motion: Off</button>
+      </div>
+    </section>
+
+    <div class="batch-bar">
+      <div class="batch-meta">
+        <span class="batch-badge" id="batchBadge">Batch 1 of 3 · Top 3 Recommended</span>
+        <span class="batch-hint" id="batchHint">Click any route pill (Home / Work / About) or Play inside a mockup to feel the transition.</span>
+      </div>
+      <div class="control-group">
+        <button class="action-btn" id="prevBatchBtn" hidden>← Back to Top 3</button>
+        <button class="action-btn primary" id="moreBatchBtn">Generate +3 More Types →</button>
+        <button class="action-btn" id="allTenBtn">View All 10</button>
+      </div>
+    </div>
+
+    <section class="cards-grid" id="cardsGrid" aria-live="polite"></section>
+
+    <section class="selection-banner" id="selectionBanner" aria-live="polite">
+      <div>
+        <h2 id="selectionTitle">No transition selected yet</h2>
+        <p id="selectionDesc">Preview the 3 recommendations above (or generate 3 more types), then click "Select for Site" on your favorite.</p>
+      </div>
+      <button class="action-btn primary" id="replayAllBtn">Replay Visible Cards</button>
+    </section>
+  </main>
+
+  <dialog class="stage-modal" id="stageModal" aria-labelledby="modalTitle">
+    <div class="modal-inner">
+      <div class="modal-head">
+        <div>
+          <h2 id="modalTitle" style="margin:0;font-size:20px;">Large Stage Preview</h2>
+          <p id="modalSub" style="margin:4px 0 0;font-size:13px;color:var(--text-muted);"></p>
+        </div>
+        <div class="control-group">
+          <button class="action-btn primary" id="modalPlayBtn">Play Transition</button>
+          <button class="action-btn" id="modalCloseBtn">Close</button>
+        </div>
+      </div>
+      <div id="modalMount"></div>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      const CATALOG = {
+        "curved-wipe": {
+          num: "01",
+          name: "Curved Wipe",
+          family: "Architectural Curtain",
+          duration: 760,
+          rationale: "Convex dark arc rises smoothly with a minimal route bullet—ideal for expressive personal portfolios.",
+        },
+        "torn-paper": {
+          num: "02",
+          name: "Torn Paper",
+          family: "Editorial Craft",
+          duration: 800,
+          rationale: "Organic hand-torn paper edge elevates editorial spreads and tactile print-inspired brands.",
+        },
+        "block-wipe": {
+          num: "03",
+          name: "Block Wipe",
+          family: "Geometric Grid",
+          duration: 660,
+          rationale: "Staggered architectural blocks sweep cleanly across high-contrast grid layouts.",
+        },
+        "gradient-melt": {
+          num: "04",
+          name: "Gradient Melt",
+          family: "Organic Atmosphere",
+          duration: 820,
+          rationale: "Multi-tone radial blobs bloom and dissolve seamlessly between vibrant or dark atmospheric scenes.",
+        },
+        "label-curtain": {
+          num: "05",
+          name: "Label Curtain",
+          family: "Branded Interstitial",
+          duration: 760,
+          rationale: "Calm tinted curtain centers an uppercase route title (WORK / ABOUT) for clear narrative pacing.",
+        },
+        "panel-slide": {
+          num: "06",
+          name: "Panel Slide",
+          family: "Structural Split",
+          duration: 580,
+          rationale: "Crisp opaque panel glides upward over a softly receding hero—fast and structured for indexes or SaaS.",
+        },
+        "image-slide": {
+          num: "07",
+          name: "Image Slide",
+          family: "Media Portal",
+          duration: 620,
+          rationale: "Inset photo portal expands horizontally across full-bleed visuals, linking projects with continuity.",
+        },
+        "stretch-type": {
+          num: "08",
+          name: "Stretch Type",
+          family: "Kinetic Typography",
+          duration: 680,
+          rationale: "Condensed display glyphs unmask from tight vertical slits with crisp metadata follow-through.",
+        },
+        "soft-wipe": {
+          num: "09",
+          name: "Soft Wipe",
+          family: "Atmospheric Gradient",
+          duration: 560,
+          rationale: "Feathered luminous gradient dissolves dark heroes into bright light views with zero hard seam.",
+        },
+        "liquid-type": {
+          num: "10",
+          name: "Liquid Type",
+          family: "Experimental Distortion",
+          duration: 740,
+          rationale: "Transient SVG horizontal wave ripple warps display type briefly before snapping back razor-sharp.",
+        },
+      };
+
+      const ARCHETYPES = {
+        portfolio: {
+          brand: "ATELIER NOVA",
+          curtainColor: "#12151f",
+          labelBg: "#d6daf7",
+          blockColor: "#f8fafc",
+          batches: [
+            ["curved-wipe", "image-slide", "label-curtain"],
+            ["panel-slide", "gradient-melt", "stretch-type"],
+            ["block-wipe", "soft-wipe", "torn-paper", "liquid-type"],
+          ],
+          routes: [
+            { id: "home", label: "Home", tone: "dark", kicker: "Independent Studio", headline: "Creating next-level digital products", meta: "São Paulo · 2027" },
+            { id: "work", label: "Work", tone: "light", kicker: "Selected Index (06)", headline: "Interfaces built to move effortlessly", meta: "Web · PWA · Mobile" },
+            { id: "about", label: "About", tone: "accent", kicker: "Practice", headline: "Crafted systems & physical motion", meta: "Available Q2" },
+          ],
+        },
+        editorial: {
+          brand: "MIRANDA PAPER",
+          curtainColor: "#181715",
+          labelBg: "#e9e2d6",
+          blockColor: "#f4efe6",
+          batches: [
+            ["torn-paper", "liquid-type", "image-slide"],
+            ["label-curtain", "curved-wipe", "panel-slide"],
+            ["soft-wipe", "stretch-type", "block-wipe", "gradient-melt"],
+          ],
+          routes: [
+            { id: "home", label: "Issue 14", tone: "light", kicker: "Editorial Anthology", headline: "The tactile rhythm of modern web print", meta: "Vol. IV · Print & Web" },
+            { id: "work", label: "Archive", tone: "dark", kicker: "Featured Essays", headline: "Opera · Takamitsu · Phil Studio", meta: "12 Curated Works" },
+            { id: "about", label: "Colophon", tone: "light", kicker: "Press Notes", headline: "Set in flared serif & archival grain", meta: "Edition 2027" },
+          ],
+        },
+        saas: {
+          brand: "NEW GENRE AI",
+          curtainColor: "#0e172a",
+          labelBg: "#dbeafe",
+          blockColor: "#ffffff",
+          batches: [
+            ["soft-wipe", "panel-slide", "gradient-melt"],
+            ["curved-wipe", "label-curtain", "block-wipe"],
+            ["image-slide", "stretch-type", "torn-paper", "liquid-type"],
+          ],
+          routes: [
+            { id: "home", label: "Overview", tone: "dark", kicker: "Design & Tech", headline: "Accelerating tomorrow's cloud products", meta: "99.98% Uptime" },
+            { id: "work", label: "Platform", tone: "light", kicker: "From Idea to Exit", headline: "Strategy · Design · Engineering", meta: "42 Launches" },
+            { id: "about", label: "Pricing", tone: "accent", kicker: "Scale Predictably", headline: "Built for fast product teams", meta: "Start Free" },
+          ],
+        },
+        architecture: {
+          brand: "EXO APE",
+          curtainColor: "#0f1419",
+          labelBg: "#e2e8f0",
+          blockColor: "#f8fafc",
+          batches: [
+            ["image-slide", "panel-slide", "soft-wipe"],
+            ["curved-wipe", "label-curtain", "liquid-type"],
+            ["stretch-type", "block-wipe", "gradient-melt", "torn-paper"],
+          ],
+          routes: [
+            { id: "home", label: "Digital", tone: "accent", kicker: "Spatial Architecture", headline: "Light, glass & quiet geometry", meta: "Amsterdam · Zurich" },
+            { id: "work", label: "Projects", tone: "dark", kicker: "Fluid Glass", headline: "Pavilion 04 — Horizon Residence", meta: "2026 Winner" },
+            { id: "about", label: "Index", tone: "light", kicker: "Selected Works", headline: "N°001 Nordic Timber Museum", meta: "18 Monographs" },
+          ],
+        },
+        studio: {
+          brand: "THE LINE",
+          curtainColor: "#111111",
+          labelBg: "#e4e4e7",
+          blockColor: "#ffffff",
+          batches: [
+            ["block-wipe", "stretch-type", "panel-slide"],
+            ["curved-wipe", "label-curtain", "image-slide"],
+            ["soft-wipe", "gradient-melt", "liquid-type", "torn-paper"],
+          ],
+          routes: [
+            { id: "home", label: "Home", tone: "dark", kicker: "Animation Studio", headline: "ESY68 / Swiss Grid Motion", meta: "London · Tokyo" },
+            { id: "work", label: "Work", tone: "light", kicker: "All Releases", headline: "Parkour · Jade Shadows", meta: "24 Films" },
+            { id: "about", label: "Press", tone: "dark", kicker: "Clients & Awards", headline: "Craft without decorative noise", meta: "D&AD · Cannes" },
+          ],
+        },
+      };
+
+      const state = {
+        archetype: "portfolio",
+        batchIndex: 0, // 0, 1, 2, or "all"
+        speed: 1,
+        reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        selectedSlug: null,
+        routeByCard: new Map(),
+      };
+
+      const cardsGrid = document.getElementById("cardsGrid");
+      const batchBadge = document.getElementById("batchBadge");
+      const batchHint = document.getElementById("batchHint");
+      const prevBatchBtn = document.getElementById("prevBatchBtn");
+      const moreBatchBtn = document.getElementById("moreBatchBtn");
+      const allTenBtn = document.getElementById("allTenBtn");
+      const reducedMotionBtn = document.getElementById("reducedMotionBtn");
+      const selectionTitle = document.getElementById("selectionTitle");
+      const selectionDesc = document.getElementById("selectionDesc");
+      const stageModal = document.getElementById("stageModal");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalSub = document.getElementById("modalSub");
+      const modalMount = document.getElementById("modalMount");
+      const modalPlayBtn = document.getElementById("modalPlayBtn");
+      const modalCloseBtn = document.getElementById("modalCloseBtn");
+
+      let modalActive = null;
+
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      function syncReducedBtn() {
+        reducedMotionBtn.setAttribute("aria-pressed", String(state.reducedMotion));
+        reducedMotionBtn.textContent = `Reduced Motion: ${state.reducedMotion ? "On" : "Off"}`;
+      }
+
+      function renderArtworkSvg(tone) {
+        const stroke = tone === "light" ? "rgba(17,19,24,0.12)" : "rgba(255,255,255,0.14)";
+        const fill = tone === "accent" ? "rgba(99,102,241,0.32)" : "rgba(56,189,248,0.18)";
+        return `
+          <svg class="mock-artwork" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <circle cx="310" cy="84" r="78" fill="${fill}" />
+            <path d="M-20 210 Q 170 110 420 185" fill="none" stroke="${stroke}" stroke-width="1.5" />
+            <rect x="240" y="138" width="128" height="72" rx="10" fill="none" stroke="${stroke}" stroke-width="1.2" />
+          </svg>
+        `;
+      }
+
+      function buildOverlayMarkup(slug, arch) {
+        switch (slug) {
+          case "curved-wipe":
+            return `
+              <div class="pt-curved-sheet" style="--pt-curtain:${arch.curtainColor}">
+                <svg class="pt-curved-cap" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M0,24 Q50,-8 100,24 Z" fill="${arch.curtainColor}" />
+                </svg>
+                <div class="pt-curved-body"><span data-pt-label>• Work</span></div>
+              </div>`;
+          case "torn-paper":
+            return `
+              <div class="pt-torn-sheet">
+                <svg class="pt-torn-edge" viewBox="0 0 400 32" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M0,32 L0,18 L24,9 L48,21 L76,6 L108,19 L142,8 L178,22 L212,5 L248,17 L286,7 L324,20 L362,10 L400,19 L400,32 Z" fill="#181715" />
+                </svg>
+                <div class="pt-torn-body"></div>
+              </div>`;
+          case "block-wipe":
+            return `
+              <div class="pt-blocks" style="--pt-block-color:${arch.blockColor}">
+                <div class="pt-block"></div><div class="pt-block"></div><div class="pt-block"></div><div class="pt-block"></div><div class="pt-block"></div>
+              </div>`;
+          case "gradient-melt":
+            return `
+              <div class="pt-melt-wrap">
+                <div class="pt-melt-blob b1"></div>
+                <div class="pt-melt-blob b2"></div>
+                <div class="pt-melt-blob b3"></div>
+              </div>`;
+          case "label-curtain":
+            return `
+              <div class="pt-label-sheet" style="--pt-label-bg:${arch.labelBg}">
+                <div class="pt-label-mask"><span class="pt-label-text" data-pt-label>WORK</span></div>
+              </div>`;
+          case "panel-slide":
+            return `<div class="pt-panel-sheet"></div>`;
+          case "image-slide":
+            return `<div class="pt-portal-frame"></div>`;
+          case "soft-wipe":
+            return `<div class="pt-soft-sheet"></div>`;
+          default:
+            return `<div class="pt-reduced-flash"></div>`;
+        }
+      }
+
+      function renderMockPage(viewportEl, arch, routeIdx) {
+        const route = arch.routes[routeIdx];
+        const pageEl = viewportEl.querySelector(".mock-page");
+        pageEl.dataset.pageTone = route.tone;
+        pageEl.innerHTML = `
+          ${renderArtworkSvg(route.tone)}
+          <div class="mock-nav">
+            <span class="mock-brand">${arch.brand}</span>
+            <div class="mock-links">
+              ${arch.routes.map((r, i) => `
+                <button type="button" class="route-link ${i === routeIdx ? "active" : ""}" data-route-idx="${i}">${r.label}</button>
+              `).join("")}
+            </div>
+          </div>
+          <div class="mock-hero">
+            <span class="mock-kicker">${route.kicker}</span>
+            <h3 class="mock-headline">${route.headline}</h3>
+          </div>
+          <div class="mock-meta-row">
+            <span>/${route.id}</span>
+            <span>${route.meta}</span>
+          </div>
+        `;
+      }
+
+      function createBrowserMarkup(slug, arch, isLarge = false) {
+        const wrap = document.createElement("div");
+        wrap.className = "browser-frame";
+        wrap.innerHTML = `
+          <div class="browser-chrome">
+            <div class="traffic-lights"><span class="tl-red"></span><span class="tl-yellow"></span><span class="tl-green"></span></div>
+            <span class="url-pill">transition/${slug}</span>
+          </div>
+          <div class="stage-viewport ${isLarge ? "is-large" : ""}" data-slug="${slug}">
+            <div class="mock-page" data-page-tone="dark"></div>
+            <div class="pt-overlay" data-state="idle" aria-hidden="true">${buildOverlayMarkup(slug, arch)}</div>
+          </div>
+        `;
+        const viewport = wrap.querySelector(".stage-viewport");
+        renderMockPage(viewport, arch, 0);
+        return wrap;
+      }
+
+      async function animateLiquidPulse(targetEl, totalMs) {
+        const disp = document.getElementById("pt-liquid-disp");
+        if (!disp) return;
+        targetEl.style.filter = "url(#pt-liquid-filter)";
+        const start = performance.now();
+        return new Promise((resolve) => {
+          function frame(now) {
+            const p = Math.min(1, (now - start) / totalMs);
+            const bell = Math.sin(p * Math.PI);
+            disp.setAttribute("scale", String(Math.round(bell * 30)));
+            if (p < 1) {
+              requestAnimationFrame(frame);
+            } else {
+              disp.setAttribute("scale", "0");
+              targetEl.style.filter = "none";
+              resolve();
+            }
+          }
+          requestAnimationFrame(frame);
+        });
+      }
+
+      async function playTransition(viewport, slug, nextIdx) {
+        if (viewport.dataset.busy === "1") return;
+        viewport.dataset.busy = "1";
+
+        const arch = ARCHETYPES[state.archetype];
+        const nextRoute = arch.routes[nextIdx];
+        const pageEl = viewport.querySelector(".mock-page");
+        const overlay = viewport.querySelector(".pt-overlay");
+        const k = state.speed;
+
+        try {
+          // Reduced motion collapses spatial choreography into a quiet 120ms opacity fade
+          if (state.reducedMotion) {
+            const animOut = pageEl.animate([{ opacity: 1 }, { opacity: 0.25 }], { duration: 100, easing: "ease-out", fill: "forwards" });
+            await animOut.finished.catch(() => {});
+            renderMockPage(viewport, arch, nextIdx);
+            const animIn = pageEl.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 120, easing: "ease-out", fill: "forwards" });
+            await animIn.finished.catch(() => {});
+            animOut.cancel();
+            animIn.cancel();
+            return;
+          }
+
+          overlay.dataset.state = "covering";
+          const labelEl = overlay.querySelector("[data-pt-label]");
+
+          if (slug === "curved-wipe") {
+            const sheet = overlay.querySelector(".pt-curved-sheet");
+            if (labelEl) labelEl.textContent = `• ${nextRoute.label}`;
+            await sheet.animate(
+              [{ transform: "translate3d(0, 100%, 0)" }, { transform: "translate3d(0, -4%, 0)" }],
+              { duration: Math.round(320 * k), easing: "cubic-bezier(0.76, 0, 0.24, 1)", fill: "forwards" }
+            ).finished;
+            overlay.dataset.state = "holding";
+            renderMockPage(viewport, arch, nextIdx);
+            await sleep(Math.round(90 * k));
+            overlay.dataset.state = "revealing";
+            await sheet.animate(
+              [{ transform: "translate3d(0, -4%, 0)" }, { transform: "translate3d(0, -112%, 0)" }],
+              { duration: Math.round(340 * k), easing: "cubic-bezier(0.25, 1, 0.5, 1)", fill: "forwards" }
+            ).finished;
+          } else if (slug === "torn-paper") {
+            const sheet = overlay.querySelector(".pt-torn-sheet");
+            await sheet.animate(
+              [{ transform: "translate3d(0, 100%, 0)" }, { transform: "translate3d(0, -4%, 0)" }],
+              { duration: Math.round(340 * k), easing: "cubic-bezier(0.76, 0, 0.24, 1)", fill: "forwards" }
+            ).finished;
+            overlay.dataset.state = "holding";
+            renderMockPage(viewport, arch, nextIdx);
+            await sleep(Math.round(70 * k));
+            overlay.dataset.state = "revealing";
+            await sheet.animate(
+              [{ transform: "translate3d(0, -4%, 0)" }, { transform: "translate3d(0, -112%, 0)" }],
+              { duration: Math.round(360 * k), easing: "cubic-bezier(0.25, 1, 0.5, 1)", fill: "forwards" }
+            ).finished;
+          } else if (slug === "block-wipe") {
+            const blocks = Array.from(overlay.querySelectorAll(".pt-block"));
+            await Promise.all(blocks.map((b, i) => {
+              b.style.transformOrigin = "bottom";
+              return b.animate(
+                [{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
+                { duration: Math.round(250 * k), delay: Math.round(i * 28 * k), easing: "cubic-bezier(0.76, 0, 0.24, 1)", fill: "forwards" }
+              ).finished;
+            }));
+            overlay.dataset.state = "holding";
+            renderMockPage(viewport, arch, nextIdx);
+            overlay.dataset.state = "revealing";
+            await Promise.all(blocks.map((b, i) => {
+              b.style.transformOrigin = "top";
+              return b.animate(
+                [{ transform: "scaleY(1)" }, { transform: "scaleY(0)" }],
+                { duration: Math.round(260 * k), delay: Math.round(i * 26 * k), easing: "cubic-bezier(0.25, 1, 0.5, 1)", fill: "forwards" }
+              ).finished;
+            }));
+          } else if (slug === "gradient-melt") {
+            const wrap = overlay.querySelector(".pt-melt-wrap");
+            const blobs = Array.from(overlay.querySelectorAll(".pt-melt-blob"));
+            await Promise.all([
+              wrap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: Math.round(320 * k), easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }).finished,
+              ...blobs.map((b, i) => b.animate(
+                [{ transform: "scale(0.35) translate3d(0, 12%, 0)" }, { transform: `scale(1.25) translate3d(${i === 0 ? "8%" : "-6%"}, 0, 0)` }],
+                { duration: Math.round(360 * k), easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }
+              ).finished),
+            ]);
+            overlay.dataset.state = "holding";
+            renderMockPage(viewport, arch, nextIdx);
+            await sleep(Math.round(60 * k));
+            overlay.dataset.state = "revealing";
+            await Promise.all([
+              wrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.round(380 * k), easing: "cubic-bezier(0.25, 1, 0.5, 1)", fill: "forwards" }).finished,
+              ...blobs.map((b) => b.animate(
+                [{ transform: "scale(1.25)" }, { transform: "scale(1.6)" }],
+                { duration: Math.round(380 * k), easing: "cubic-bezier(0.25, 1, 0.5, 1)", fill: "forwards" }
+              ).finished),
+            ]);
+          } else if (slug === "label-curtain") {
+            const sheet = overlay.querySelector(".pt-label-sheet");
+            const txt = overlay.querySelector(".pt-label-text");
+            txt.textContent = nextRoute.label.toUpperCase();
+            await sheet.animate(
+              [{ transform: "translate3d(0, 100%, 0)" }, { transform: "translate3d(0, 0, 0)" }],
+              { duration: Math.round(300 * k), easing: "cubic-bezier(0.76, 0, 0.24, 1)", fill: "forwards" }
+            ).finished;
+            overlay.dataset.state = "holding";
+            renderMockPage(viewport, arch, nextIdx);
+            await txt.animate(
+              [{ transform: "translate3d(0, 115%, 0)", opacity: 0 }, { transform: "translate3d(0, 0, 0)", opacity: 1 }],
+              { duration: Math.round(160 * k), easing: "cubic-bezier(0.25, 1, 0.5, 1)", fill: "forwards" }
+            ).finished;
+            await sleep(Math.round(90 * k));
+            overlay.dataset.state = "revealing";
+            await Promise.all([
+              txt.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.round(140 * k), fill: "forwards" }).finished,
+              sheet.animate(
+                [{ transform: "translate3d(0, 0, 0)" }, { transform: "translate3d(0, -100%, 0)" }],
+                { duration: Math.round(320 * k), easing: "cubic-bezier(0.76, 0, 0.24, 1)", fill: "forwards" }
+              ).finished,
+            ]);
+          } else if (slug === "panel-slide") {
+            const panel = overlay.querySelector(".pt-panel-sheet");
+            panel.style.background = nextRoute.tone === "light" ? "#f7f6f2" : nextRoute.tone === "accent" ? "#1a1f36" : "#10131a";
+            await Promise.all([
+              pageEl.animate(
+                [{ transform: "translate3d(0, 0, 0) scale(1)", opacity: 1 }, { transform: "translate3d(0, -5%, 0) scale(0.95)", opacity: 0.45 }],
+                { duration: Math.round(320 * k), easing: "cubic-bezier(0.76, 0, 0.24, 1)", fill: "forwards" }
+              ).finished,
+              panel.animate(
+                [{ transform: "translate3d(0, 100%, 0)" }, { transform: "translate3d(0, 0, 0)" }],
+                { duration: Math.round(360 * k), easing: "cubic-bezier(0.76, 0, 0.24, 1)", fill: "forwards" }
+              ).finished,
+            ]);
+            renderMockPage(viewport, arch, nextIdx);
+            pageEl.getAnimations().forEach((a) => a.cancel());
+            await panel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.round(180 * k), easing: "ease-out", fill: "forwards" }).finished;
+          } else if (slug === "image-slide") {
+            const portal = overlay.querySelector(".pt-portal-frame");
+            await portal.animate(
+              [
+                { clipPath: "inset(22% 28% 22% 28% round 14px)", transform: "translate3d(28%, 0, 0)", opacity: 0 },
+                { clipPath: "inset(10% 12% 10% 12% round 10px)", transform: "translate3d(0, 0, 0)", opacity: 1, offset: 0.45 },
+                { clipPath: "inset(0% 0% 0% 0% round 0px)", transform: "translate3d(0, 0, 0)", opacity: 1 },
+              ],
+              { duration: Math.round(420 * k), easing: "cubic-bezier(0.76, 0, 0.24, 1)", fill: "forwards" }
+            ).finished;
+            renderMockPage(viewport, arch, nextIdx);
+            await portal.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.round(200 * k), easing: "ease-out", fill: "forwards" }).finished;
+          } else if (slug === "stretch-type") {
+            await pageEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.round(180 * k), easing: "ease-out", fill: "forwards" }).finished;
+            renderMockPage(viewport, arch, nextIdx);
+            pageEl.getAnimations().forEach((a) => a.cancel());
+            const headline = pageEl.querySelector(".mock-headline");
+            const meta = pageEl.querySelector(".mock-meta-row");
+            await Promise.all([
+              headline.animate(
+                [
+                  { clipPath: "inset(0 82% 0 0)", transform: "scaleX(0.28) scaleY(1.38) translate3d(0, 20%, 0)", opacity: 0.1 },
+                  { clipPath: "inset(0 0% 0 0)", transform: "scaleX(1) scaleY(1) translate3d(0, 0, 0)", opacity: 1 },
+                ],
+                { duration: Math.round(420 * k), easing: "cubic-bezier(0.25, 1, 0.5, 1)", fill: "forwards" }
+              ).finished,
+              meta.animate(
+                [{ opacity: 0, transform: "translate3d(0, 10px, 0)" }, { opacity: 0.76, transform: "translate3d(0, 0, 0)" }],
+                { duration: Math.round(240 * k), delay: Math.round(90 * k), easing: "cubic-bezier(0.25, 1, 0.5, 1)", fill: "forwards" }
+              ).finished,
+            ]);
+          } else if (slug === "soft-wipe") {
+            const soft = overlay.querySelector(".pt-soft-sheet");
+            const anim = soft.animate(
+              [{ transform: "translate3d(0, 88%, 0)" }, { transform: "translate3d(0, -82%, 0)" }],
+              { duration: Math.round(560 * k), easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }
+            );
+            await sleep(Math.round(260 * k));
+            renderMockPage(viewport, arch, nextIdx);
+            await anim.finished;
+          } else if (slug === "liquid-type") {
+            const pulsePromise = animateLiquidPulse(pageEl, Math.round(680 * k));
+            await sleep(Math.round(290 * k));
+            renderMockPage(viewport, arch, nextIdx);
+            await pulsePromise;
+          }
+        } finally {
+          overlay.dataset.state = "idle";
+          overlay.querySelectorAll("*").forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+          viewport.dataset.busy = "0";
+          const heading = viewport.querySelector(".mock-headline");
+          if (heading) heading.setAttribute("tabindex", "-1");
+        }
+      }
+
+      function getVisibleSlugs() {
+        const arch = ARCHETYPES[state.archetype];
+        if (state.batchIndex === "all") return arch.batches.flat();
+        return arch.batches[state.batchIndex];
+      }
+
+      function updateBatchBar() {
+        if (state.batchIndex === 0) {
+          batchBadge.textContent = "Batch 1 of 3 · Top 3 Recommended";
+          batchHint.textContent = "3 distinct visual families tailored to this site archetype.";
+          prevBatchBtn.hidden = true;
+          moreBatchBtn.hidden = false;
+          moreBatchBtn.textContent = "Generate +3 More Types →";
+        } else if (state.batchIndex === 1) {
+          batchBadge.textContent = "Batch 2 of 3 · +3 Alternative Types";
+          batchHint.textContent = "Zero duplicates from Batch 1—explore 3 fresh transition families.";
+          prevBatchBtn.hidden = false;
+          moreBatchBtn.hidden = false;
+          moreBatchBtn.textContent = "Show Remaining 4 Types →";
+        } else if (state.batchIndex === 2) {
+          batchBadge.textContent = "Batch 3 of 3 · Final 4 Types";
+          batchHint.textContent = "All 10 transitions explored. Jump back to Top 3 or View All 10 anytime.";
+          prevBatchBtn.hidden = false;
+          moreBatchBtn.hidden = true;
+        } else {
+          batchBadge.textContent = "All 10 Page Transitions";
+          batchHint.textContent = "Complete creative toolkit rendered side-by-side.";
+          prevBatchBtn.hidden = false;
+          moreBatchBtn.hidden = true;
+        }
+      }
+
+      function renderCards() {
+        const arch = ARCHETYPES[state.archetype];
+        const slugs = getVisibleSlugs();
+        updateBatchBar();
+        cardsGrid.innerHTML = "";
+
+        slugs.forEach((slug) => {
+          const item = CATALOG[slug];
+          const isSelected = state.selectedSlug === slug;
+          const card = document.createElement("article");
+          card.className = `transition-card${isSelected ? " is-selected" : ""}`;
+
+          card.innerHTML = `
+            <div class="card-top">
+              <div class="card-title-row">
+                <span class="card-num">${item.num}</span>
+                <h2 class="card-title">${item.name}</h2>
+              </div>
+              <span class="family-tag">${item.family}</span>
+            </div>
+            <p class="rationale">${item.rationale}</p>
+          `;
+
+          const browser = createBrowserMarkup(slug, arch, false);
+          const viewport = browser.querySelector(".stage-viewport");
+          state.routeByCard.set(slug, 0);
+
+          viewport.addEventListener("click", (e) => {
+            const btn = e.target.closest(".route-link");
+            if (!btn) return;
+            const nextIdx = Number(btn.dataset.routeIdx);
+            const currIdx = state.routeByCard.get(slug) ?? 0;
+            if (nextIdx === currIdx) return;
+            state.routeByCard.set(slug, nextIdx);
+            playTransition(viewport, slug, nextIdx);
+          });
+
+          const actions = document.createElement("div");
+          actions.className = "card-actions";
+          actions.innerHTML = `
+            <div class="control-group">
+              <button type="button" class="action-btn play-btn">Play Transition</button>
+              <button type="button" class="action-btn stage-btn">Full Stage</button>
+            </div>
+            <button type="button" class="action-btn ${isSelected ? "selected-state" : "primary"} select-btn">
+              ${isSelected ? "Selected ✓" : "Select for Site"}
+            </button>
+          `;
+
+          actions.querySelector(".play-btn").addEventListener("click", () => {
+            const curr = state.routeByCard.get(slug) ?? 0;
+            const next = (curr + 1) % arch.routes.length;
+            state.routeByCard.set(slug, next);
+            playTransition(viewport, slug, next);
+          });
+
+          actions.querySelector(".stage-btn").addEventListener("click", () => openModal(slug));
+
+          actions.querySelector(".select-btn").addEventListener("click", () => {
+            state.selectedSlug = slug;
+            selectionTitle.textContent = `Selected: ${item.num}. ${item.name} (${item.family})`;
+            selectionDesc.textContent = `Ready to implement transition/${slug} (~${Math.round(item.duration * state.speed)}ms) with View Transitions API, focus routing, and prefers-reduced-motion fallback.`;
+            renderCards();
+          });
+
+          card.appendChild(browser);
+          card.appendChild(actions);
+          cardsGrid.appendChild(card);
+        });
+      }
+
+      function openModal(slug) {
+        const arch = ARCHETYPES[state.archetype];
+        const item = CATALOG[slug];
+        modalTitle.textContent = `${item.num}. ${item.name} — ${item.family}`;
+        modalSub.textContent = item.rationale;
+        modalMount.innerHTML = "";
+        const browser = createBrowserMarkup(slug, arch, true);
+        const viewport = browser.querySelector(".stage-viewport");
+        let routeIdx = 0;
+
+        viewport.addEventListener("click", (e) => {
+          const btn = e.target.closest(".route-link");
+          if (!btn) return;
+          const next = Number(btn.dataset.routeIdx);
+          if (next === routeIdx) return;
+          routeIdx = next;
+          playTransition(viewport, slug, routeIdx);
+        });
+
+        modalMount.appendChild(browser);
+        modalActive = {
+          trigger: () => {
+            routeIdx = (routeIdx + 1) % arch.routes.length;
+            playTransition(viewport, slug, routeIdx);
+          },
+        };
+        stageModal.showModal();
+        setTimeout(() => modalActive.trigger(), 180);
+      }
+
+      // Wire global controls
+      document.querySelectorAll("[data-archetype]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.archetype = btn.dataset.archetype;
+          state.batchIndex = 0;
+          document.querySelectorAll("[data-archetype]").forEach((b) =>
+            b.setAttribute("aria-pressed", String(b === btn))
+          );
+          renderCards();
+        });
+      });
+
+      document.querySelectorAll("[data-speed]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.speed = Number(btn.dataset.speed);
+          document.querySelectorAll("[data-speed]").forEach((b) =>
+            b.setAttribute("aria-pressed", String(b === btn))
+          );
+        });
+      });
+
+      reducedMotionBtn.addEventListener("click", () => {
+        state.reducedMotion = !state.reducedMotion;
+        syncReducedBtn();
+      });
+
+      moreBatchBtn.addEventListener("click", () => {
+        state.batchIndex = state.batchIndex === 0 ? 1 : 2;
+        renderCards();
+      });
+
+      prevBatchBtn.addEventListener("click", () => {
+        state.batchIndex = 0;
+        renderCards();
+      });
+
+      allTenBtn.addEventListener("click", () => {
+        state.batchIndex = "all";
+        renderCards();
+      });
+
+      document.getElementById("replayAllBtn").addEventListener("click", () => {
+        const arch = ARCHETYPES[state.archetype];
+        cardsGrid.querySelectorAll(".stage-viewport").forEach((vp, i) => {
+          const slug = vp.dataset.slug;
+          const curr = state.routeByCard.get(slug) ?? 0;
+          const next = (curr + 1) % arch.routes.length;
+          state.routeByCard.set(slug, next);
+          setTimeout(() => playTransition(vp, slug, next), i * 110);
+        });
+      });
+
+      modalPlayBtn.addEventListener("click", () => modalActive?.trigger());
+      modalCloseBtn.addEventListener("click", () => stageModal.close());
+
+      syncReducedBtn();
+      renderCards();
+    })();
+  </script>
+</body>
+</html>

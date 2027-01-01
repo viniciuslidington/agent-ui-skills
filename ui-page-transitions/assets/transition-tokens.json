@@ -1,0 +1,167 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "pageTransition": {
+    "duration": {
+      "fast": {
+        "$value": "480ms",
+        "$type": "duration",
+        "$description": "Crisp route transition budget for SaaS, marketing, and high-frequency sites."
+      },
+      "balanced": {
+        "$value": "680ms",
+        "$type": "duration",
+        "$description": "Default balanced full-page transition budget (cover + swap + reveal)."
+      },
+      "editorial": {
+        "$value": "860ms",
+        "$type": "duration",
+        "$description": "Expressive ceiling for creative portfolios and editorial storytelling (strictly <= 900ms)."
+      },
+      "cover": {
+        "$value": "340ms",
+        "$type": "duration",
+        "$description": "Duration for curtain/wipe to cover outgoing page before route swap."
+      },
+      "hold": {
+        "$value": "80ms",
+        "$type": "duration",
+        "$description": "Brief mid-swap stabilization hold (e.g. for route label legibility in Label Curtain / Curved Wipe)."
+      },
+      "reveal": {
+        "$value": "360ms",
+        "$type": "duration",
+        "$description": "Duration for curtain/wipe to exit and unveil incoming page."
+      },
+      "reduced": {
+        "$value": "120ms",
+        "$type": "duration",
+        "$description": "Gentle opacity-only cross-fade fallback when prefers-reduced-motion: reduce is active."
+      }
+    },
+    "easing": {
+      "expoInOut": {
+        "$value": [0.76, 0, 0.24, 1],
+        "$type": "cubicBezier",
+        "$description": "Cinematic curtain and panel sweep easing with brisk mid-acceleration and quiet arrival."
+      },
+      "outQuart": {
+        "$value": [0.25, 1, 0.5, 1],
+        "$description": "Crisp deceleration for incoming page reveal, panel settle, and stretch-type unmasking.",
+        "$type": "cubicBezier"
+      },
+      "inQuint": {
+        "$value": [0.64, 0, 0.78, 0],
+        "$type": "cubicBezier",
+        "$description": "Fast departure curve for outgoing curtain exits."
+      },
+      "soft": {
+        "$value": [0.4, 0, 0.2, 1],
+        "$type": "cubicBezier",
+        "$description": "Smooth atmospheric curve for Soft Wipe and Gradient Melt transitions."
+      }
+    },
+    "layer": {
+      "zIndex": {
+        "$value": 9999,
+        "$type": "number",
+        "$description": "Topmost overlay z-index for route transition curtains (always pointer-events: none at rest)."
+      }
+    },
+    "surface": {
+      "curtainBg": {
+        "$value": "#111318",
+        "$type": "color",
+        "$description": "Default solid curtain fill; override with the target website's primary dark or brand tone."
+      },
+      "curtainFg": {
+        "$value": "#f8fafc",
+        "$type": "color",
+        "$description": "High-contrast foreground text color for Label Curtain / Curved Wipe route labels."
+      },
+      "accentPrimary": {
+        "$value": "#6366f1",
+        "$type": "color",
+        "$description": "Primary atmospheric accent hue for Gradient Melt / Soft Wipe; override from site brand."
+      },
+      "accentSecondary": {
+        "$value": "#38bdf8",
+        "$type": "color",
+        "$description": "Secondary atmospheric blend hue for Gradient Melt; override from site brand."
+      }
+    },
+    "geometry": {
+      "curveDepth": {
+        "$value": "14vh",
+        "$type": "dimension",
+        "$description": "Maximum convex leading-edge curve height for Curved Wipe."
+      },
+      "wipeFeather": {
+        "$value": "28%",
+        "$type": "dimension",
+        "$description": "Feathered gradient edge width for Soft Wipe."
+      },
+      "blockStagger": {
+        "$value": "36ms",
+        "$type": "duration",
+        "$description": "Per-column stagger step for Block Wipe (capped total stagger <= 160ms)."
+      },
+      "liquidMaxScale": {
+        "$value": 32,
+        "$type": "number",
+        "$description": "Peak SVG feDisplacementMap scale during Liquid Type mid-swap (strictly 0 and detached at rest)."
+      }
+    },
+    "catalog": {
+      "curved-wipe": {
+        "$value": "Architectural Curtain",
+        "$type": "string",
+        "$description": "Convex curved solid curtain sweeping vertically across routes."
+      },
+      "torn-paper": {
+        "$value": "Editorial Craft",
+        "$type": "string",
+        "$description": "Organic jagged torn-paper edge curtain rising and unveiling editorial spreads."
+      },
+      "block-wipe": {
+        "$value": "Geometric Grid",
+        "$type": "string",
+        "$description": "Staggered rectangular blocks sweeping across to unmask crisp grid layouts."
+      },
+      "gradient-melt": {
+        "$value": "Organic Atmosphere",
+        "$type": "string",
+        "$description": "Layered multi-tone radial blobs blooming and dissolving between scenes."
+      },
+      "label-curtain": {
+        "$value": "Branded Interstitial",
+        "$type": "string",
+        "$description": "Calm solid curtain displaying a centered uppercase destination route label."
+      },
+      "panel-slide": {
+        "$value": "Structural Split",
+        "$type": "string",
+        "$description": "Crisp opaque panel sliding vertically over a receding outgoing hero."
+      },
+      "image-slide": {
+        "$value": "Media Portal",
+        "$type": "string",
+        "$description": "Inset image frame sliding and expanding into the incoming full-bleed hero."
+      },
+      "stretch-type": {
+        "$value": "Kinetic Typography",
+        "$type": "string",
+        "$description": "Heavy condensed display typography unmasking from vertical slits with metadata follow-through."
+      },
+      "soft-wipe": {
+        "$value": "Atmospheric Gradient",
+        "$type": "string",
+        "$description": "Wide feathered luminous gradient sweeping gently upward without a hard seam."
+      },
+      "liquid-type": {
+        "$value": "Experimental Distortion",
+        "$type": "string",
+        "$description": "Transient horizontal SVG wave displacement across flared display headlines."
+      }
+    }
+  }
+}

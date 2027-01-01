@@ -5,7 +5,7 @@ set -euo pipefail
 # Compatible with macOS (Bash 3.2+) and Linux for Claude Code, OpenAI Codex, and Google Antigravity.
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-SKILLS="ui-ux-polish ui-motion-craft"
+SKILLS="ui-ux-polish ui-motion-craft ui-page-transitions"
 
 MODE="global"
 METHOD="symlink"
@@ -140,11 +140,11 @@ echo ""
 if [ "$ACTION" = "install" ]; then
   echo "Done! Installed skills are ready in:"
   if [ "$MODE" = "project" ]; then
-    echo "  - Claude Code:  $TARGET_PROJECT/.claude/skills/ (/ui-ux-polish, /ui-motion-craft)"
-    echo "  - Codex / Agy:  $TARGET_PROJECT/.agents/skills/ (\$ui-ux-polish, \$ui-motion-craft)"
+    echo "  - Claude Code:  $TARGET_PROJECT/.claude/skills/ (/ui-ux-polish, /ui-motion-craft, /ui-page-transitions)"
+    echo "  - Codex / Agy:  $TARGET_PROJECT/.agents/skills/ (\$ui-ux-polish, \$ui-motion-craft, \$ui-page-transitions)"
   else
-    echo "  - Claude Code:  ~/.claude/skills/ (/ui-ux-polish, /ui-motion-craft)"
-    echo "  - OpenAI Codex: ~/.agents/skills/ (\$ui-ux-polish, \$ui-motion-craft)"
+    echo "  - Claude Code:  ~/.claude/skills/ (/ui-ux-polish, /ui-motion-craft, /ui-page-transitions)"
+    echo "  - OpenAI Codex: ~/.agents/skills/ (\$ui-ux-polish, \$ui-motion-craft, \$ui-page-transitions)"
     echo "  - Antigravity:  ~/.gemini/config/skills/ & ~/.gemini/skills/"
   fi
   if [ "$METHOD" = "symlink" ]; then

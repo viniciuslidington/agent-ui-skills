@@ -1,0 +1,185 @@
+/* ==========================================================================
+   UI Page Transitions — Canonical CSS Tokens & View Transitions Base
+   100% compositor-safe · Modern Web Guidance aligned · Reduced-motion safe
+   ========================================================================== */
+
+:root {
+  /* Timing Budgets (strictly <= 900ms total route swap) */
+  --pt-duration-fast: 480ms;
+  --pt-duration-balanced: 680ms;
+  --pt-duration-editorial: 860ms;
+  --pt-duration-cover: 340ms;
+  --pt-duration-hold: 80ms;
+  --pt-duration-reveal: 360ms;
+  --pt-duration-reduced: 120ms;
+
+  /* Easings (never linear for page curtains/reveals) */
+  --pt-ease-expo-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --pt-ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --pt-ease-in-quint: cubic-bezier(0.64, 0, 0.78, 0);
+  --pt-ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Layer & Brand Skinning Overrides */
+  --pt-z-index: 9999;
+  --pt-curtain-bg: #111318;
+  --pt-curtain-fg: #f8fafc;
+  --pt-accent-primary: #6366f1;
+  --pt-accent-secondary: #38bdf8;
+
+  /* Geometry Parameters */
+  --pt-curve-depth: 14dvh;
+  --pt-wipe-feather: 28%;
+  --pt-block-stagger: 36ms;
+}
+
+/* --------------------------------------------------------------------------
+   1. Progressive-Enhancement Cross-Document View Transitions (MPA)
+   Only opt in when the user has NOT requested reduced motion.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  /* Panel Slide (native MPA / SPA View Transitions recipe) */
+  :active-view-transition-type(panel-slide) {
+    &::view-transition-old(root) {
+      animation: pt-panel-old var(--pt-duration-fast) var(--pt-ease-expo-in-out) both;
+    }
+
+    &::view-transition-new(root) {
+      animation: pt-panel-new var(--pt-duration-fast) var(--pt-ease-expo-in-out) both;
+    }
+  }
+
+  /* Soft Wipe (native feathered mask-image sweep) */
+  :active-view-transition-type(soft-wipe) {
+    &::view-transition-old(root) {
+      animation: pt-fade-dim var(--pt-duration-fast) var(--pt-ease-soft) both;
+    }
+
+    &::view-transition-new(root) {
+      animation: pt-soft-reveal var(--pt-duration-fast) var(--pt-ease-soft) both;
+    }
+  }
+
+  /* Image Slide (shared hero portal stability) */
+  ::view-transition-old(pt-hero-media),
+  ::view-transition-new(pt-hero-media) {
+    height: 100%;
+    object-fit: cover;
+    animation-duration: var(--pt-duration-balanced);
+    animation-timing-function: var(--pt-ease-expo-in-out);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Reduced-Motion Guardrails (preserve final state & quiet cross-fade)
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --pt-duration-fast: var(--pt-duration-reduced);
+    --pt-duration-balanced: var(--pt-duration-reduced);
+    --pt-duration-editorial: var(--pt-duration-reduced);
+    --pt-duration-cover: 0ms;
+    --pt-duration-hold: 0ms;
+    --pt-duration-reveal: var(--pt-duration-reduced);
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: var(--pt-duration-reduced) !important;
+    animation-name: pt-reduced-fade !important;
+  }
+
+  .pt-overlay {
+    display: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Compositor-Only Keyframes (transform, opacity, clip-path only)
+   -------------------------------------------------------------------------- */
+@keyframes pt-panel-old {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(0, -4%, 0) scale(0.96);
+    opacity: 0.45;
+  }
+}
+
+@keyframes pt-panel-new {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pt-fade-dim {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.25;
+  }
+}
+
+@keyframes pt-soft-reveal {
+  from {
+    clip-path: inset(100% 0 0 0);
+    opacity: 0.35;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
+@keyframes pt-reduced-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Shared Curtain Overlay Primitive (always non-blocking at rest)
+   -------------------------------------------------------------------------- */
+.pt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--pt-z-index);
+  pointer-events: none;
+  visibility: hidden;
+  contain: layout paint style;
+}
+
+.pt-overlay[data-state="covering"],
+.pt-overlay[data-state="holding"],
+.pt-overlay[data-state="revealing"] {
+  visibility: visible;
+}
+
+/* Block clicks ONLY while actively covering/swapping, never permanently */
+.pt-overlay[data-state="covering"],
+.pt-overlay[data-state="holding"] {
+  pointer-events: auto;
+}
+
+/* Accessible focus target on incoming route headings (tabindex="-1") */
+[data-pt-focus-target]:focus {
+  outline: none;
+}
+
+[data-pt-focus-target]:focus-visible {
+  outline: 2px solid var(--pt-accent-primary);
+  outline-offset: 4px;
+}
